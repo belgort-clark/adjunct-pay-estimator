@@ -1,57 +1,62 @@
 // script.js
 
-const qtr_pay = 18798.48;
-const qtr_pay_nursing = 24720;
+// const qtr_pay = 18798.48;
+const qtr_pay = 19362.48;
+// const qtr_pay_nursing = 24720;
 
 
 const rates = {
     adjunct: {
         general: {
-            lecture_rate: 90.47,
-            lab_rate: 77.27,
-            final_rate: 175.10
-        },
-        nursing: {
-            lecture_rate: 118.97,
-            lab_rate: 101.61,
-            final_rate: 230.26
+            lecture_rate: 93.18,
+            lab_rate: 79.59,
+            final_rate: 180.36
         }
+        // ,
+        // nursing: {
+        //     lecture_rate: 118.97,
+        //     lab_rate: 101.61,
+        //     final_rate: 230.26
+        // }
     },
     affiliate: {
         general: {
-            lecture_rate: 102.28,
-            lab_rate: 88.94,
-            final_rate: 200.12
-        },
-        nursing: {
-            lecture_rate: 134.50,
-            lab_rate: 116.96,
-            final_rate: 263.16
+            lecture_rate: 105.35,
+            lab_rate: 91.61,
+            final_rate: 206.13
         }
+        // ,
+        // nursing: {
+        //     lecture_rate: 134.50,
+        //     lab_rate: 116.96,
+        //     final_rate: 263.16
+        // }
     },
     associate: {
         general: {
-            lecture_rate: 103.95,
-            lab_rate: 90.33,
-            final_rate: 202.89
-        },
-        nursing: {
-            lecture_rate: 136.69,
-            lab_rate: 118.78,
-            final_rate: 266.80
+            lecture_rate: 107.07,
+            lab_rate: 93.04,
+            final_rate: 208.98
         }
+        // ,
+        // nursing: {
+        //     lecture_rate: 136.69,
+        //     lab_rate: 118.78,
+        //     final_rate: 266.80
+        // }
     },
     default: {
         general: {
             lecture_rate: 0,
             lab_rate: 0,
             final_rate: 0
-        },
-        nursing: {
-            lecture_rate: 0,
-            lab_rate: 0,
-            final_rate: 0
         }
+        // ,
+        // nursing: {
+        //     lecture_rate: 0,
+        //     lab_rate: 0,
+        //     final_rate: 0
+        // }
     }
 };
 
@@ -104,15 +109,15 @@ document.querySelector('#both').addEventListener('click', () => {
 
     output_str += '<h2 class="pt-3 font-weight-bold">Your Results</h2><h3>Parity-Pay Calculation</h3><div class="bg-light p-5 rounded mb-3 shadow border border-1">' + 'Your compensation at 72% parity pay would be: <strong>$' + formatNumber(parity_calculation.toFixed(2)) + '</strong></div>';
 
-    if (department_name === 'nursing') {
-        lecture_rate = rates[status]["nursing"]["lecture_rate"];
-        lab_rate = rates[status]["nursing"]["lab_rate"];
-        final_rate = rates[status]["nursing"]["final_rate"];
-    } else {
-        lecture_rate = rates[status]["general"]["lecture_rate"];
-        lab_rate = rates[status]["general"]["lab_rate"];
-        final_rate = rates[status]["general"]["final_rate"];
-    }
+    // if (department_name === 'nursing') {
+    //     lecture_rate = rates[status]["nursing"]["lecture_rate"];
+    //     lab_rate = rates[status]["nursing"]["lab_rate"];
+    //     final_rate = rates[status]["nursing"]["final_rate"];
+    // } else {
+    lecture_rate = rates[status]["general"]["lecture_rate"];
+    lab_rate = rates[status]["general"]["lab_rate"];
+    final_rate = rates[status]["general"]["final_rate"];
+    // }
 
     let lecture = parseInt(document.querySelector('#lecture').value);
     let lab = parseInt(document.querySelector('#lab').value);
@@ -131,13 +136,13 @@ document.querySelector('#both').addEventListener('click', () => {
     output.innerHTML = output_str;
 });
 
-document.addEventListener('DOMContentLoaded', () => {
-    const chromeMessage = document.getElementById('extension');
+// document.addEventListener('DOMContentLoaded', () => {
+//     const chromeMessage = document.getElementById('extension');
 
-    // Check for Chrome-based browsers using the user agent
-    const isChromeBased = !!window.chrome && /chrome|chromium|crios/i.test(navigator.userAgent);
+//     // Check for Chrome-based browsers using the user agent
+//     const isChromeBased = !!window.chrome && /chrome|chromium|crios/i.test(navigator.userAgent);
 
-    if (isChromeBased) {
-        chromeMessage.style.display = 'block'; // Show the <p> tag
-    }
-});
+//     if (isChromeBased) {
+//         chromeMessage.style.display = 'block'; // Show the <p> tag
+//     }
+// });

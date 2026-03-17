@@ -6,10 +6,6 @@ body {
     padding: 0;
 }
 
-#error {
-    display: none;
-}
-
 footer {
     margin-top: 5rem;
     padding: 1rem;
@@ -24,11 +20,11 @@ footer {
 }
 
 .navbar {
-    background:  #002855;
+    background: #002855;
     color: #fff;
 }
 
-.navbar > a, .navbar > a:hover, .navbar > a:active, .navbar > a:focus {
+.navbar>a, .navbar>a:hover, .navbar>a:active, .navbar>a:focus {
     color: #fff;
 }
 
@@ -53,5 +49,6 @@ footer {
 }
 
 #extension {
-    display: none; /* Hide the <p> tag initially */
+    display: none;
+    /* Hide the <p> tag initially */
 }
