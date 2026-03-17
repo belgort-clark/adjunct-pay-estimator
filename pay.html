@@ -29,47 +29,91 @@
     <div class="container mt-4">
         <div class="row">
             <div class="col-12 fs-5">
-                <div class="bg-light py-4 px-4 rounded rounded-2 border shadow">
+                <div
+                    class="bg-light py-4 px-4 rounded rounded-2 border shadow-sm">
                     <h1 class="display-4 fw-bold mb-0">Part-Time Professor
                         Salary Changes</h1>
                     <hr>
                     <p class="fs-5">Part-time and moonlighting faculty can use
                         the calculator below to compute your compensation. For
-                        most part-time faculty, your compensation is 72 percent
-                        of step A per FTE (parity pay).</p>
+                        most part-time faculty, your compensation is <strong>72 percent
+                        of step A per FTE</strong> (parity pay).</p>
 
                     <p class="fs-5">Moonlighting full-time faculty and part-time
-                        professors for which the parity-pay method does not yet
-                        result in a salary increase that exceeds the hourly rate
-                        will receive the hourly pay rate.</p>
+                        professors for which the <strong>parity-pay method</strong> does not yet
+                        result in a salary increase that exceeds the <strong>hourly rate</strong>
+                        will receive the <strong>hourly pay rate</strong>.</p>
 
                     <p class="fs-5">Below, you can compute your compensation
-                        using each method of payment - parity pay & hourly pay.
-                        The higher of the two is how much you'll be compensated.
+                        using each method of payment - <strong>parity pay</strong> & <strong>hourly pay</strong>.
+                        The <strong>higher of the two</strong> is how much you'll be compensated.
                     </p>
                     <h2 class="fw-bold mt-4">Hourly Rates</h2>
                     <hr>
-                    <h3>Adjunct</h3>
-                    <ul>
-                        <li>Lecture: $93.18</li>
-                        <li>Lab: $79.59</li>
-                        <li>Final exam flat rate: $180.36</li>
-                    </ul>
-                    <h3>Affiliate / Moonlight</h3>
-                    <ul>
-                        <li>Lecture: $105.35</li>
-                        <li>Lab: $91.61</li>
-                        <li>Final exam flat rate: $206.13</li>
-                    </ul>
-                    <h3>Associate</h3>
-                    <ul>
-                        <li>Lecture: $107.07</li>
-                        <li>Lab: $93.04</li>
-                        <li>Final exam flat rate: $208.98</li>
-                    </ul>
+                    <div class="table-responsive">
+                        <table class="rates-table">
+                            <thead>
+                                <tr>
+                                    <th>Rate Type</th>
+                                    <th>Adjunct</th>
+                                    <th>Affiliate / Moonlight</th>
+                                    <th>Associate</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="rate-label">Lecture</td>
+                                    <td>$93.18</td>
+                                    <td>$105.35</td>
+                                    <td>$107.07</td>
+                                </tr>
+                                <tr>
+                                    <td class="rate-label">Lab</td>
+                                    <td>$79.59</td>
+                                    <td>$91.61</td>
+                                    <td>$93.04</td>
+                                </tr>
+                                <tr>
+                                    <td class="rate-label">Final Exam (flat
+                                        rate)</td>
+                                    <td>$180.36</td>
+                                    <td>$206.13</td>
+                                    <td>$208.98</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
         </div>
+
+        <!-- Progress Breadcrumb -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="progress-breadcrumb">
+                    <div class="progress-step active" data-step="1">
+                        <div class="step-circle">1</div>
+                        <div class="step-label">Department</div>
+                    </div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step" data-step="2">
+                        <div class="step-circle">2</div>
+                        <div class="step-label">Contact Hours</div>
+                    </div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step" data-step="3">
+                        <div class="step-circle">3</div>
+                        <div class="step-label">Hourly Pay</div>
+                    </div>
+                    <div class="progress-line"></div>
+                    <div class="progress-step" data-step="4">
+                        <div class="step-circle">4</div>
+                        <div class="step-label">Calculate</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <div class="row mt-4">
             <div class="col-12 fs-5">
                 <h2 class="pt-3"><strong>Step 1:</strong> Select Your Department
@@ -152,7 +196,7 @@
                     Contact Hours You Teach</h2>
                 <div class="form-group col-12">
                     <label for="hours">Do not select if you want to
-                        calculate using the hourly rate method.</label>
+                        calculate using the hourly rate method</label>
                     <br>
                     <select class="form-control form-control-lg" id="hours">
                         <option value="0">0</option>
@@ -258,14 +302,8 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <button
-                                class="btn btn1 btn-block shadow col-12 p-3 fs-5"
+                                class="btn btn1 btn-block shadow-sm col-12 p-3 fs-5"
                                 id="calc">Calculate using the parity-pay
-                                method</button>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <button
-                                class="btn btn-light btn-block fw-bold d-none shadow col-12 p-3 fs-5"
-                                id="hourly">Calculate using the hourly-pay
                                 method</button>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -273,6 +311,25 @@
                                 class="btn btn2 btn-block border-1 text-white col-12 shadow col-8 p-3 fs-5"
                                 id="both">Calculate both parity-pay and
                                 hourly-pay</button>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-12 text-center">
+                            <button
+                                class="btn btn-reset-small shadow-sm px-4 py-2"
+                                id="resetBtn">
+                                <svg xmlns="http://www.w3.org/2000/svg"
+                                    width="16" height="16" viewBox="0 0 24 24"
+                                    fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round"
+                                    style="vertical-align: text-bottom; margin-right: 5px;">
+                                    <polyline points="1 4 1 10 7 10"></polyline>
+                                    <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10">
+                                    </path>
+                                </svg>
+                                Reset Form
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -298,6 +355,17 @@
                 </div>
             </div>
         </div>
+
+        <!-- Scroll to Top Button -->
+        <button class="scroll-to-top" id="scrollTopBtn" title="Back to Top">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="19" x2="12" y2="5"></line>
+                <polyline points="5 12 12 5 19 12"></polyline>
+            </svg>
+        </button>
+
         <script src="js/script.js?version=2.0"></script>
 </body>
 

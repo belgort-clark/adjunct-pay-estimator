@@ -146,3 +146,114 @@ document.querySelector('#both').addEventListener('click', () => {
 //         chromeMessage.style.display = 'block'; // Show the <p> tag
 //     }
 // });
+
+// ========== ADDITIONAL POLISH FEATURES ==========
+
+// Scroll to Top Button
+const scrollTopBtn = document.getElementById('scrollTopBtn');
+
+window.addEventListener('scroll', () => {
+    if (window.scrollY > 300) {
+        scrollTopBtn.classList.add('show');
+    } else {
+        scrollTopBtn.classList.remove('show');
+    }
+});
+
+scrollTopBtn.addEventListener('click', () => {
+    window.scrollTo({
+        top: 0,
+        behavior: 'smooth'
+    });
+});
+
+// Progress Step Tracking
+function updateProgressStep(stepNumber) {
+    const steps = document.querySelectorAll('.progress-step');
+    steps.forEach((step, index) => {
+        const stepNum = index + 1;
+        step.classList.remove('active', 'completed');
+
+        if (stepNum === stepNumber) {
+            step.classList.add('active');
+        } else if (stepNum < stepNumber) {
+            step.classList.add('completed');
+        }
+    });
+}
+
+// Track form interactions
+document.getElementById('dept').addEventListener('change', function () {
+    if (this.value !== '-') {
+        updateProgressStep(2);
+    }
+});
+
+document.getElementById('hours').addEventListener('change', function () {
+    if (this.value !== '0') {
+        updateProgressStep(3);
+    }
+});
+
+document.getElementById('status').addEventListener('change', function () {
+    if (this.value !== '-') {
+        updateProgressStep(4);
+    }
+});
+
+// Smooth scroll to results after calculation
+function scrollToResults() {
+    const output = document.getElementById('output');
+    if (output.innerHTML !== '') {
+        setTimeout(() => {
+            output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 300);
+    }
+}
+
+// Update existing calculation functions to include scroll
+const originalCalc = document.querySelector('#calc');
+if (originalCalc) {
+    originalCalc.addEventListener('click', () => {
+        setTimeout(scrollToResults, 100);
+    });
+}
+
+const originalBoth = document.querySelector('#both');
+if (originalBoth) {
+    originalBoth.addEventListener('click', () => {
+        setTimeout(scrollToResults, 100);
+    });
+}
+
+// Reset Form Functionality
+const resetBtn = document.getElementById('resetBtn');
+if (resetBtn) {
+    resetBtn.addEventListener('click', () => {
+        // Reset all form fields
+        document.getElementById('dept').value = '-';
+        document.getElementById('hours').value = '0';
+        document.getElementById('status').value = '-';
+        document.getElementById('lecture').value = '0';
+        document.getElementById('lab').value = '0';
+        document.getElementById('final').value = '0';
+
+        // Clear results
+        document.getElementById('output').innerHTML = '';
+
+        // Reset progress tracker to step 1
+        updateProgressStep(1);
+
+        // Smooth scroll to top of form (progress breadcrumb)
+        const progressTracker = document.querySelector('.progress-breadcrumb');
+        if (progressTracker) {
+            progressTracker.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+        setTimeout(() => {
+            resetBtn.style.transform = 'rotate(0deg)';
+        }, 300);
+    });
+}
