@@ -24,13 +24,20 @@
             <a class="navbar-brand px-3" href="#">Clark College Adjunct Pay
                 Estimator</a>
         </nav>
+
+        <!-- Error Notification Toast -->
+        <div id="errorToast" class="error-toast">
+            <span id="errorMessage"></span>
+            <button class="error-toast-close"
+                onclick="hideError()">&times;</button>
+        </div>
     </div>
 
     <div class="container mt-4">
         <div class="row">
             <div class="col-12 fs-5">
                 <div
-                    class="bg-light py-4 px-4 rounded rounded-2 border shadow-sm">
+                    class="bg-light py-3 px-3 rounded rounded-2 border shadow-sm">
                     <h1 class="display-4 fw-bold mb-0">Part-Time Professor
                         Salary Changes</h1>
                     <hr>
@@ -45,7 +52,8 @@
                             method</strong> does not yet
                         result in a salary increase that exceeds the
                         <strong>hourly rate</strong>
-                        will receive the <strong>hourly pay rate</strong>.</p>
+                        will receive the <strong>hourly pay rate</strong>.
+                    </p>
 
                     <p class="fs-5">Below, you can compute your compensation
                         using each method of payment - <strong>parity
@@ -121,10 +129,10 @@
 
         <div class="row mt-4">
             <div class="col-12 fs-5">
-                <h2 class="pt-3"><strong>Step 1:</strong> Select Your Department
+                <h2 class="pt-3"><strong>Step 1:</strong> Select Department
                 </h2>
                 <div class="form-group col-12 mt-6">
-                    <label for="dept">Select Your Department</label><br>
+                    <label for="dept">Select Department</label><br>
                     <select name="dept" id="dept"
                         class="form-control form-control-lg">
                         <option value="-">Select Department</option>

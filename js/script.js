@@ -64,10 +64,28 @@ function formatNumber(num) {
     return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,');
 }
 
+// Error notification system
+function showError(message) {
+    const errorToast = document.getElementById('errorToast');
+    const errorMessage = document.getElementById('errorMessage');
+    errorMessage.textContent = message;
+    errorToast.classList.add('show');
+
+    // Auto-hide after 4 seconds
+    setTimeout(() => {
+        hideError();
+    }, 4000);
+}
+
+function hideError() {
+    const errorToast = document.getElementById('errorToast');
+    errorToast.classList.remove('show');
+}
+
 
 document.querySelector('#calc').addEventListener('click', () => {
     if (document.querySelector('#dept').value === '-') {
-        alert('Please select a Department');
+        showError('Please select a Department');
         return false;
     }
     const output = document.querySelector('#output');
@@ -83,12 +101,12 @@ document.querySelector('#calc').addEventListener('click', () => {
 document.querySelector('#both').addEventListener('click', () => {
     let status;
     if (document.querySelector('#dept').value === '-') {
-        alert('Please select a Department');
+        showError('Please select a Department');
         return false;
     }
 
     if (document.querySelector('#status').value === '-') {
-        alert('Please select a Status');
+        showError('Please select a Status');
         return false;
     } else {
         status = document.querySelector('#status').value;

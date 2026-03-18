@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+    <!-- Background circle -->
+    <circle cx="64" cy="64" r="60" fill="#002855" />
+
+    <!-- Calculator display -->
+    <rect x="32" y="28" width="64" height="16" fill="#ffffff" rx="2" />
+
+    <!-- Calculator buttons (grid) -->
+    <rect x="32" y="52" width="13" height="13" fill="#10B981" rx="2" />
+    <rect x="49" y="52" width="13" height="13" fill="#10B981" rx="2" />
+    <rect x="66" y="52" width="13" height="13" fill="#10B981" rx="2" />
+    <rect x="83" y="52" width="13" height="13" fill="#0EA5E9" rx="2" />
+
+    <rect x="32" y="69" width="13" height="13" fill="#10B981" rx="2" />
+    <rect x="49" y="69" width="13" height="13" fill="#10B981" rx="2" />
+    <rect x="66" y="69" width="13" height="13" fill="#10B981" rx="2" />
+    <rect x="83" y="69" width="13" height="13" fill="#0EA5E9" rx="2" />
+
+    <rect x="32" y="86" width="13" height="13" fill="#10B981" rx="2" />
+    <rect x="49" y="86" width="13" height="13" fill="#10B981" rx="2" />
+    <rect x="66" y="86" width="13" height="13" fill="#10B981" rx="2" />
+    <rect x="83" y="86" width="13" height="13" fill="#0EA5E9" rx="2" />
+
+    <!-- Dollar sign -->
+    <text x="64" y="40" font-family="Arial, sans-serif" font-size="10" font-weight="bold"
+        fill="#002855" text-anchor="middle">$</text>
+</svg>

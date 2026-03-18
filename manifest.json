@@ -1,0 +1,17 @@
+{
+    "manifest_version": 3,
+    "name": "Clark College Adjunct Pay Estimator",
+    "version": "2.2",
+    "description": "Calculate your compensation as a part-time or moonlighting faculty member at Clark College using parity pay and hourly pay methods.",
+    "author": "Professor Bruce Elgort",
+    "action": {
+        "default_popup": "pay.html",
+        "default_title": "Clark College Adjunct Pay Estimator"
+    },
+    "icons": {
+        "16": "icons/icon16.png",
+        "48": "icons/icon48.png",
+        "128": "icons/icon128.png"
+    },
+    "permissions": []
+}
