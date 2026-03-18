@@ -371,13 +371,35 @@ footer {
 
 /* Mobile responsive */
 @media (max-width: 768px) {
+    .table-responsive {
+        overflow-x: visible;
+    }
+
     .rates-table {
-        font-size: 0.85rem;
+        font-size: 0.75rem;
+        margin: 0.5rem 0;
     }
 
     .rates-table th,
     .rates-table td {
-        padding: 0.5rem 0.75rem;
+        padding: 0.45rem 0.25rem;
+        font-size: 0.7rem;
+        text-align: center;
+    }
+
+    .rates-table th {
+        font-size: 0.65rem;
+        line-height: 1.2;
+    }
+
+    .rates-table th:first-child,
+    .rates-table td:first-child {
+        text-align: left;
+        padding-left: 0.5rem;
+    }
+
+    .rates-table td.rate-label {
+        font-size: 0.7rem;
     }
 }
 
@@ -589,4 +611,138 @@ a:focus {
 #extension {
     display: none;
     /* Hide the <p> tag initially */
+}
+
+/* Install Modal Styles */
+.install-modal {
+    display: none;
+    position: fixed;
+    z-index: 10000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    background-color: rgba(0, 0, 0, 0.5);
+    animation: fadeIn 0.3s ease;
+}
+
+.install-modal.show {
+    display: block;
+}
+
+.install-modal-content {
+    background-color: #ffffff;
+    margin: 5% auto;
+    padding: 0;
+    border-radius: 12px;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    width: 90%;
+    max-width: 600px;
+    animation: slideUp 0.3s ease;
+}
+
+.install-modal-header {
+    padding: 1.5rem;
+    background: linear-gradient(135deg, var(--clark-navy) 0%, #003a75 100%);
+    color: white;
+    border-radius: 12px 12px 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.install-modal-header h3 {
+    margin: 0;
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.close-modal {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 2rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+}
+
+.close-modal:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.install-modal-body {
+    padding: 2rem;
+}
+
+.platform-instructions h4 {
+    color: var(--clark-navy);
+    font-size: 1.25rem;
+    margin-bottom: 1rem;
+    font-weight: 700;
+}
+
+.platform-instructions ol {
+    padding-left: 1.5rem;
+    line-height: 1.8;
+}
+
+.platform-instructions ol li {
+    margin-bottom: 0.75rem;
+    color: var(--text-dark);
+}
+
+.platform-instructions strong {
+    color: var(--clark-navy);
+    font-weight: 700;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(50px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+/* Mobile adjustments for modal */
+@media (max-width: 768px) {
+    .install-modal-content {
+        margin: 10% auto;
+        width: 95%;
+    }
+
+    .install-modal-header {
+        padding: 1rem;
+    }
+
+    .install-modal-header h3 {
+        font-size: 1.25rem;
+    }
+
+    .install-modal-body {
+        padding: 1.5rem;
+    }
 }

@@ -309,3 +309,82 @@ if (resetBtn) {
         }, 300);
     });
 }
+
+// Install Instructions Modal
+document.addEventListener('DOMContentLoaded', () => {
+    const installHelpBtn = document.getElementById('installHelp');
+    const installModal = document.getElementById('installModal');
+    const closeModalBtn = document.getElementById('closeModal');
+
+    // Detect platform
+    function detectPlatform() {
+        const userAgent = navigator.userAgent || navigator.vendor || window.opera;
+
+        // iOS detection
+        if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
+            return 'ios';
+        }
+
+        // Android detection
+        if (/android/i.test(userAgent)) {
+            return 'android';
+        }
+
+        // Desktop
+        return 'desktop';
+    }
+
+    // Show appropriate instructions based on platform
+    function showInstallInstructions() {
+        const platform = detectPlatform();
+
+        // Hide all instructions first
+        document.getElementById('iosInstructions').style.display = 'none';
+        document.getElementById('androidInstructions').style.display = 'none';
+        document.getElementById('desktopInstructions').style.display = 'none';
+
+        // Show platform-specific instructions
+        if (platform === 'ios') {
+            document.getElementById('iosInstructions').style.display = 'block';
+        } else if (platform === 'android') {
+            document.getElementById('androidInstructions').style.display = 'block';
+        } else {
+            document.getElementById('desktopInstructions').style.display = 'block';
+        }
+
+        // Show modal
+        installModal.classList.add('show');
+        document.body.style.overflow = 'hidden'; // Prevent scrolling
+    }
+
+    // Close modal
+    function closeInstallModal() {
+        installModal.classList.remove('show');
+        document.body.style.overflow = ''; // Restore scrolling
+    }
+
+    // Event listeners
+    if (installHelpBtn) {
+        installHelpBtn.addEventListener('click', showInstallInstructions);
+    }
+
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener('click', closeInstallModal);
+    }
+
+    // Close modal when clicking outside
+    if (installModal) {
+        installModal.addEventListener('click', (e) => {
+            if (e.target === installModal) {
+                closeInstallModal();
+            }
+        });
+    }
+
+    // Close modal on Escape key
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && installModal.classList.contains('show')) {
+            closeInstallModal();
+        }
+    });
+});
