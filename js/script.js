@@ -1,5 +1,129 @@
 // script.js
 
+// Inline error message functions
+function showError(selectId, message) {
+    const selectElement = document.querySelector(`#${selectId}`);
+    const errorId = `${selectId}-error`;
+
+    // Remove existing error if present
+    const existingError = document.getElementById(errorId);
+    if (existingError) {
+        existingError.remove();
+    }
+
+    // Create and insert error message
+    const errorDiv = document.createElement('div');
+    errorDiv.id = errorId;
+    errorDiv.className = 'error-message show';
+    errorDiv.textContent = message;
+    selectElement.classList.add('error');
+    selectElement.parentNode.insertBefore(errorDiv, selectElement.nextSibling);
+
+    // Scroll to and focus on the field
+    selectElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    selectElement.focus();
+}
+
+function clearError(selectId) {
+    const selectElement = document.querySelector(`#${selectId}`);
+    const errorId = `${selectId}-error`;
+    const errorDiv = document.getElementById(errorId);
+
+    if (errorDiv) {
+        errorDiv.remove();
+    }
+    if (selectElement) {
+        selectElement.classList.remove('error');
+    }
+}
+
+// Clear errors when user makes a selection
+document.addEventListener('DOMContentLoaded', () => {
+    const deptSelect = document.querySelector('#dept');
+    const statusSelect = document.querySelector('#status');
+
+    if (deptSelect) {
+        deptSelect.addEventListener('change', () => clearError('dept'));
+    }
+    if (statusSelect) {
+        statusSelect.addEventListener('change', () => clearError('status'));
+    }
+
+    // Button click handlers
+    const calcBtn = document.querySelector('#calc');
+    const bothBtn = document.querySelector('#both');
+
+    if (calcBtn) {
+        calcBtn.addEventListener('click', () => {
+            if (document.querySelector('#dept').value === '-') {
+                showError('dept', 'Please select a Department');
+                return;
+            }
+            clearError('dept');
+            const output = document.querySelector('#output');
+            const hours = document.querySelector('#hours').value;
+
+            const dept = parseInt(document.querySelector('#dept').value);
+            const calculation = (hours / dept) * qtr_pay;
+
+            output.innerHTML = '<h2 class="pt-3 font-weight-bold">Your Results</h2><h3>Parity-Pay Calculation</h3><div class="bg-light p-5 rounded mb-3 shadow border border-1">' + 'Your compensation at 72% parity pay would be: <strong>$' + formatNumber(calculation.toFixed(2)) + '</strong></div>';
+        });
+    }
+
+    if (bothBtn) {
+        bothBtn.addEventListener('click', () => {
+            if (document.querySelector('#dept').value === '-') {
+                showError('dept', 'Please select a Department');
+                return;
+            }
+            clearError('dept');
+
+            if (document.querySelector('#status').value === '-') {
+                showError('status', 'Please select a Status');
+                return;
+            }
+            clearError('status');
+
+            let status = document.querySelector('#status').value;
+
+            let output = document.querySelector('#output');
+            let hours = document.querySelector('#hours').value;
+            let dept = parseInt(document.querySelector('#dept').value);
+            let parity_calculation = (parseFloat(hours) / dept) * qtr_pay;
+            let output_str = '';
+            let lecture_rate;
+            let lab_rate;
+            let final_rate;
+
+            let department_name = document.querySelector('#dept');
+
+            department_name = department_name.options[department_name.selectedIndex].getAttribute("name");
+
+            output_str += '<h2 class="pt-3 font-weight-bold">Your Results</h2><h3>Parity-Pay Calculation</h3><div class="bg-light p-5 rounded mb-3 shadow border border-1">' + 'Your compensation at 72% parity pay would be: <strong>$' + formatNumber(parity_calculation.toFixed(2)) + '</strong></div>';
+
+            lecture_rate = rates[status]["general"]["lecture_rate"];
+            lab_rate = rates[status]["general"]["lab_rate"];
+            final_rate = rates[status]["general"]["final_rate"];
+
+            let lecture = parseInt(document.querySelector('#lecture').value);
+            let lab = parseInt(document.querySelector('#lab').value);
+            let final = parseInt(document.querySelector('#final').value);
+
+            let hourly_calculation = (lecture * 10) * lecture_rate + (lab * 10) * lab_rate + (final * final_rate);
+
+            output_str += '<h3 mt-3>Hourly Pay Calculation</h3><div class="bg-light p-5 text-dark rounded shadow border border-1">' + 'Your compensation using the hourly-pay method would be: <strong>$' + formatNumber(hourly_calculation.toFixed(2)) + '</strong>. This calculation is based on a 10-week quarter.</div>';
+
+            if (parity_calculation > hourly_calculation) {
+                output_str += '<div class="mt-4 alert alert-success shadow">Your parity pay is greater than your hourly pay. Hence, you will be compensated the parity pay.</div>';
+            } else {
+                output_str += '<div class="mt-4 alert alert-success shadow">Your hourly pay is greater than your parity pay. Hence, you will be compensated the hourly pay.</div>';
+            }
+
+            output.innerHTML = output_str;
+        });
+    }
+});
+
 // const qtr_pay = 18798.48;
 const qtr_pay = 19362.48;
 // const qtr_pay_nursing = 24720;
@@ -63,78 +187,6 @@ const rates = {
 function formatNumber(num) {
     return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,');
 }
-
-
-document.querySelector('#calc').addEventListener('click', () => {
-    if (document.querySelector('#dept').value === '-') {
-        alert('Please select a Department');
-        return false;
-    }
-    const output = document.querySelector('#output');
-    const hours = document.querySelector('#hours').value;
-
-    const dept = parseInt(document.querySelector('#dept').value);
-    const calculation = (hours / dept) * qtr_pay;
-
-    output.innerHTML = '<h2 class="pt-3 font-weight-bold">Your Results</h2><h3>Parity-Pay Calculation</h3><div class="bg-light p-5 rounded mb-3 shadow border border-1">' + 'Your compensation at 72% parity pay would be: <strong>$' + formatNumber(calculation.toFixed(2)) + '</strong></div>';
-});
-
-
-document.querySelector('#both').addEventListener('click', () => {
-    let status;
-    if (document.querySelector('#dept').value === '-') {
-        alert('Please select a Department');
-        return false;
-    }
-
-    if (document.querySelector('#status').value === '-') {
-        alert('Please select a Status');
-        return false;
-    } else {
-        status = document.querySelector('#status').value;
-    }
-
-    let output = document.querySelector('#output');
-    let hours = document.querySelector('#hours').value;
-    let dept = parseInt(document.querySelector('#dept').value);
-    let parity_calculation = (parseFloat(hours) / dept) * qtr_pay;
-    let output_str = '';
-    let lecture_rate;
-    let lab_rate;
-    let final_rate;
-
-    let department_name = document.querySelector('#dept');
-
-    department_name = department_name.options[department_name.selectedIndex].getAttribute("name");
-
-    output_str += '<h2 class="pt-3 font-weight-bold">Your Results</h2><h3>Parity-Pay Calculation</h3><div class="bg-light p-5 rounded mb-3 shadow border border-1">' + 'Your compensation at 72% parity pay would be: <strong>$' + formatNumber(parity_calculation.toFixed(2)) + '</strong></div>';
-
-    // if (department_name === 'nursing') {
-    //     lecture_rate = rates[status]["nursing"]["lecture_rate"];
-    //     lab_rate = rates[status]["nursing"]["lab_rate"];
-    //     final_rate = rates[status]["nursing"]["final_rate"];
-    // } else {
-    lecture_rate = rates[status]["general"]["lecture_rate"];
-    lab_rate = rates[status]["general"]["lab_rate"];
-    final_rate = rates[status]["general"]["final_rate"];
-    // }
-
-    let lecture = parseInt(document.querySelector('#lecture').value);
-    let lab = parseInt(document.querySelector('#lab').value);
-    let final = parseInt(document.querySelector('#final').value);
-
-    let hourly_calculation = (lecture * 10) * lecture_rate + (lab * 10) * lab_rate + (final * final_rate);
-
-    output_str += '<h3 mt-3>Hourly Pay Calculation</h3><div class="bg-light p-5 text-dark rounded shadow border border-1">' + 'Your compensation using the hourly-pay method would be: <strong>$' + formatNumber(hourly_calculation.toFixed(2)) + '</strong>. This calculation is based on a 10-week quarter.</div>';
-
-    if (parity_calculation > hourly_calculation) {
-        output_str += '<div class="mt-4 alert alert-success shadow">Your parity pay is greater than your hourly pay. Hence, you will be compensated the parity pay.</div>';
-    } else {
-        output_str += '<div class="mt-4 alert alert-success shadow">Your hourly pay is greater than your parity pay. Hence, you will be compensated the hourly pay.</div>';
-    }
-
-    output.innerHTML = output_str;
-});
 
 // document.addEventListener('DOMContentLoaded', () => {
 //     const chromeMessage = document.getElementById('extension');
