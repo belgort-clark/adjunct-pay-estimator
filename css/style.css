@@ -5,6 +5,12 @@
     --clark-blue: #0066cc;
     --accent-primary: #10B981;
     --accent-secondary: #0EA5E9;
+    /* Text/background-safe greens and focus color (WCAG AA contrast on white) */
+    --green-text: #047857;
+    --green-dark: #065f46;
+    --green-darker: #064e3b;
+    --focus-ring: #0066cc;
+    --control-border: #64748b;
     --gray-light: #f8fafc;
     --gray-medium: #e2e8f0;
     --gray-dark: #64748b;
@@ -52,7 +58,8 @@ body {
     }
 }
 
-.form-control.error {
+.form-control.error,
+.form-select.error {
     border-color: #dc2626;
     box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1);
 }
@@ -84,23 +91,27 @@ h3 {
 
 /* Form Inputs - Enhanced */
 select.form-control,
-.form-control {
-    border: 2px solid var(--gray-medium);
+.form-control,
+.form-select {
+    border: 2px solid var(--control-border);
     border-radius: 8px;
     transition: all 0.3s ease;
     font-size: 1rem;
 }
 
 select.form-control:focus,
-.form-control:focus {
-    border-color: var(--accent-secondary);
-    box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.1);
-    outline: none;
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--focus-ring);
+    box-shadow: none;
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
 }
 
 select.form-control:hover,
-.form-control:hover {
-    border-color: var(--accent-secondary);
+.form-control:hover,
+.form-select:hover {
+    border-color: var(--clark-navy);
 }
 
 /* Labels */
@@ -141,6 +152,11 @@ footer {
     transform: translateX(5px);
 }
 
+/* Let the title wrap on narrow screens instead of forcing horizontal scrolling */
+.navbar>a.navbar-brand {
+    white-space: normal;
+}
+
 /* Content Cards - Enhanced */
 .bg-light {
     background: white !important;
@@ -155,7 +171,7 @@ footer {
 
 /* Primary Button (Calculate Both) - Most Prominent */
 .btn2 {
-    background: linear-gradient(135deg, var(--accent-primary) 0%, #059669 100%);
+    background: linear-gradient(135deg, var(--green-text) 0%, var(--green-dark) 100%);
     color: #fff;
     border: none;
     border-radius: 8px;
@@ -169,7 +185,7 @@ footer {
 }
 
 .btn2:hover {
-    background: linear-gradient(135deg, #059669 0%, #047857 100%);
+    background: linear-gradient(135deg, var(--green-dark) 0%, var(--green-darker) 100%);
     color: #fff;
     transform: translateY(-2px);
     box-shadow: var(--shadow-lg);
@@ -181,8 +197,8 @@ footer {
 
 /* Secondary Button (Calculate Parity) - Less Prominent */
 .btn1 {
-    background: white;
-    color: var(--clark-navy);
+    background: var(--clark-navy);
+    color: #fff;
     border: 2px solid var(--clark-navy);
     border-radius: 8px;
     font-weight: 600;
@@ -194,8 +210,9 @@ footer {
 }
 
 .btn1:hover {
-    background: var(--clark-navy);
+    background: var(--clark-blue);
     color: #fff;
+    border-color: var(--clark-blue);
     transform: translateY(-2px);
     box-shadow: var(--shadow-md);
 }
@@ -239,7 +256,7 @@ footer {
 .btn-reset-small {
     background: transparent;
     color: var(--gray-dark);
-    border: 1px solid var(--gray-medium);
+    border: 1px solid var(--control-border);
     border-radius: 6px;
     font-weight: 500;
     transition: all 0.3s ease;
@@ -282,7 +299,7 @@ footer {
 }
 
 #output strong {
-    color: var(--accent-primary);
+    color: var(--green-text);
     font-size: 1.3em;
 }
 
@@ -314,6 +331,7 @@ footer {
     border-radius: 8px;
     overflow: hidden;
     box-shadow: var(--shadow-sm);
+    table-layout: fixed;
 }
 
 .rates-table thead {
@@ -383,13 +401,17 @@ footer {
     .rates-table th,
     .rates-table td {
         padding: 0.45rem 0.25rem;
-        font-size: 0.7rem;
-        text-align: center;
+        font-size: 0.85rem;
     }
 
     .rates-table th {
-        font-size: 0.65rem;
+        font-size: 0.8rem;
         line-height: 1.2;
+        text-align: left;
+    }
+
+    .rates-table td {
+        text-align: center;
     }
 
     .rates-table th:first-child,
@@ -399,7 +421,7 @@ footer {
     }
 
     .rates-table td.rate-label {
-        font-size: 0.7rem;
+        font-size: 0.8rem;
     }
 }
 
@@ -409,17 +431,24 @@ html {
 }
 
 /* Focus states for accessibility */
-button:focus,
-select:focus,
-a:focus {
-    outline: 2px solid var(--accent-secondary);
+button:focus-visible,
+select:focus-visible,
+a:focus-visible {
+    outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
+}
+
+.navbar>a:focus-visible,
+.close-modal:focus-visible {
+    outline-color: #fff;
 }
 
 /* ========== ADDITIONAL POLISH FEATURES ========== */
 
 /* Progress Breadcrumb */
 .progress-breadcrumb {
+    list-style: none;
+    margin: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -518,7 +547,7 @@ a:focus {
 
 .scroll-to-top:hover {
     transform: translateY(-5px);
-    background: var(--accent-primary);
+    background: var(--green-text);
 }
 
 /* Content Fade In Animations */
@@ -653,6 +682,7 @@ a:focus {
 }
 
 .install-modal-header h3 {
+    color: #fff;
     margin: 0;
     font-size: 1.5rem;
     font-weight: 700;
@@ -744,5 +774,34 @@ a:focus {
 
     .install-modal-body {
         padding: 1.5rem;
+    }
+}
+
+/* Respect the "reduce motion" system setting */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        animation-delay: 0ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .bg-light:hover,
+    .btn1:hover,
+    .btn2:hover,
+    .btn-reset:hover,
+    .scroll-to-top:hover,
+    .navbar>a:hover,
+    .btn-reset:hover svg,
+    .btn-reset-small:hover svg,
+    .progress-step.active .step-circle {
+        transform: none;
     }
 }

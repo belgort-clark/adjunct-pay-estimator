@@ -1,127 +1,147 @@
 // script.js
 
-// Inline error message functions
-function showError(selectId, message) {
-    const selectElement = document.querySelector(`#${selectId}`);
-    const errorId = `${selectId}-error`;
+// ========== FORM VALIDATION ==========
 
-    // Remove existing error if present
-    const existingError = document.getElementById(errorId);
-    if (existingError) {
-        existingError.remove();
-    }
+// Show an inline error, link it to the field for screen readers, and move focus there
+function showError(fieldId, message) {
+    const field = document.getElementById(fieldId);
+    const errorId = `${fieldId}-error`;
 
-    // Create and insert error message
+    clearError(fieldId);
+
     const errorDiv = document.createElement('div');
     errorDiv.id = errorId;
     errorDiv.className = 'error-message show';
     errorDiv.textContent = message;
-    selectElement.classList.add('error');
-    selectElement.parentNode.insertBefore(errorDiv, selectElement.nextSibling);
+    field.parentNode.insertBefore(errorDiv, field.nextSibling);
 
-    // Scroll to and focus on the field
-    selectElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    selectElement.focus();
+    field.classList.add('error');
+    field.setAttribute('aria-invalid', 'true');
+    const describedBy = field.getAttribute('aria-describedby');
+    field.setAttribute('aria-describedby', describedBy ? `${errorId} ${describedBy}` : errorId);
+
+    field.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+    field.focus();
 }
 
-function clearError(selectId) {
-    const selectElement = document.querySelector(`#${selectId}`);
-    const errorId = `${selectId}-error`;
+function clearError(fieldId) {
+    const field = document.getElementById(fieldId);
+    const errorId = `${fieldId}-error`;
     const errorDiv = document.getElementById(errorId);
 
     if (errorDiv) {
         errorDiv.remove();
     }
-    if (selectElement) {
-        selectElement.classList.remove('error');
+    if (field) {
+        field.classList.remove('error');
+        field.removeAttribute('aria-invalid');
+        const describedBy = (field.getAttribute('aria-describedby') || '')
+            .split(' ')
+            .filter(id => id && id !== errorId)
+            .join(' ');
+        if (describedBy) {
+            field.setAttribute('aria-describedby', describedBy);
+        } else {
+            field.removeAttribute('aria-describedby');
+        }
     }
 }
 
-// Clear errors when user makes a selection
+function prefersReducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function formatMoney(amount) {
+    return '$' + formatNumber(amount.toFixed(2));
+}
+
+function parityHtml(amount) {
+    return '<h2 class="pt-3 font-weight-bold">Your Results</h2>' +
+        '<h3>Parity-Pay Calculation</h3>' +
+        '<div class="bg-light p-5 rounded mb-3 shadow border border-1">' +
+        'Your compensation at 72% parity pay would be: <strong>' + formatMoney(amount) + '</strong></div>';
+}
+
+function showResults(html) {
+    const output = document.getElementById('output');
+    output.innerHTML = html;
+    setTimeout(() => {
+        output.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+    }, 100);
+}
+
+// ========== CALCULATIONS ==========
+
 document.addEventListener('DOMContentLoaded', () => {
-    const deptSelect = document.querySelector('#dept');
-    const statusSelect = document.querySelector('#status');
+    ['dept', 'hours', 'status', 'lecture', 'lab', 'final'].forEach(id => {
+        document.getElementById(id).addEventListener('change', () => clearError(id));
+    });
 
-    if (deptSelect) {
-        deptSelect.addEventListener('change', () => clearError('dept'));
-    }
-    if (statusSelect) {
-        statusSelect.addEventListener('change', () => clearError('status'));
-    }
+    // Parity pay only
+    document.getElementById('calc').addEventListener('click', () => {
+        const dept = document.getElementById('dept').value;
+        const hours = parseInt(document.getElementById('hours').value, 10);
 
-    // Button click handlers
-    const calcBtn = document.querySelector('#calc');
-    const bothBtn = document.querySelector('#both');
+        if (dept === '-') {
+            showError('dept', 'Please select a Department');
+            return;
+        }
+        if (hours === 0) {
+            showError('hours', 'Please select the number of contact hours you teach');
+            return;
+        }
 
-    if (calcBtn) {
-        calcBtn.addEventListener('click', () => {
-            if (document.querySelector('#dept').value === '-') {
-                showError('dept', 'Please select a Department');
-                return;
-            }
-            clearError('dept');
-            const output = document.querySelector('#output');
-            const hours = document.querySelector('#hours').value;
+        const parity = (hours / parseInt(dept, 10)) * qtr_pay;
+        showResults(parityHtml(parity));
+    });
 
-            const dept = parseInt(document.querySelector('#dept').value);
-            const calculation = (hours / dept) * qtr_pay;
+    // Parity pay and hourly pay
+    document.getElementById('both').addEventListener('click', () => {
+        const dept = document.getElementById('dept').value;
+        const hours = parseInt(document.getElementById('hours').value, 10);
+        const status = document.getElementById('status').value;
+        const lecture = parseInt(document.getElementById('lecture').value, 10);
+        const lab = parseInt(document.getElementById('lab').value, 10);
+        const final = parseInt(document.getElementById('final').value, 10);
 
-            output.innerHTML = '<h2 class="pt-3 font-weight-bold">Your Results</h2><h3>Parity-Pay Calculation</h3><div class="bg-light p-5 rounded mb-3 shadow border border-1">' + 'Your compensation at 72% parity pay would be: <strong>$' + formatNumber(calculation.toFixed(2)) + '</strong></div>';
-        });
-    }
+        if (dept === '-') {
+            showError('dept', 'Please select a Department');
+            return;
+        }
+        if (status === '-') {
+            showError('status', 'Please select a Status');
+            return;
+        }
+        if (hours === 0 && lecture === 0 && lab === 0 && final === 0) {
+            showError('hours', 'Please select your contact hours, or your lecture hours, lab hours or final exams');
+            return;
+        }
 
-    if (bothBtn) {
-        bothBtn.addEventListener('click', () => {
-            if (document.querySelector('#dept').value === '-') {
-                showError('dept', 'Please select a Department');
-                return;
-            }
-            clearError('dept');
+        const parity = (hours / parseInt(dept, 10)) * qtr_pay;
+        const r = rates[status].general;
+        const hourly = (lecture * 10) * r.lecture_rate + (lab * 10) * r.lab_rate + (final * r.final_rate);
 
-            if (document.querySelector('#status').value === '-') {
-                showError('status', 'Please select a Status');
-                return;
-            }
-            clearError('status');
+        let html = parityHtml(parity);
+        html += '<h3 class="mt-3">Hourly Pay Calculation</h3>' +
+            '<div class="bg-light p-5 text-dark rounded shadow border border-1">' +
+            'Your compensation using the hourly-pay method would be: <strong>' + formatMoney(hourly) +
+            '</strong>. This calculation is based on a 10-week quarter.</div>';
 
-            let status = document.querySelector('#status').value;
+        // Compare rounded cents so the message matches the amounts shown
+        const parityCents = Math.round(parity * 100);
+        const hourlyCents = Math.round(hourly * 100);
+        let verdict;
+        if (parityCents > hourlyCents) {
+            verdict = 'Your parity pay is greater than your hourly pay. Hence, you will be compensated the parity pay.';
+        } else if (hourlyCents > parityCents) {
+            verdict = 'Your hourly pay is greater than your parity pay. Hence, you will be compensated the hourly pay.';
+        } else {
+            verdict = 'Your parity pay and hourly pay are the same.';
+        }
+        html += '<div class="mt-4 alert alert-success shadow">' + verdict + '</div>';
 
-            let output = document.querySelector('#output');
-            let hours = document.querySelector('#hours').value;
-            let dept = parseInt(document.querySelector('#dept').value);
-            let parity_calculation = (parseFloat(hours) / dept) * qtr_pay;
-            let output_str = '';
-            let lecture_rate;
-            let lab_rate;
-            let final_rate;
-
-            let department_name = document.querySelector('#dept');
-
-            department_name = department_name.options[department_name.selectedIndex].getAttribute("name");
-
-            output_str += '<h2 class="pt-3 font-weight-bold">Your Results</h2><h3>Parity-Pay Calculation</h3><div class="bg-light p-5 rounded mb-3 shadow border border-1">' + 'Your compensation at 72% parity pay would be: <strong>$' + formatNumber(parity_calculation.toFixed(2)) + '</strong></div>';
-
-            lecture_rate = rates[status]["general"]["lecture_rate"];
-            lab_rate = rates[status]["general"]["lab_rate"];
-            final_rate = rates[status]["general"]["final_rate"];
-
-            let lecture = parseInt(document.querySelector('#lecture').value);
-            let lab = parseInt(document.querySelector('#lab').value);
-            let final = parseInt(document.querySelector('#final').value);
-
-            let hourly_calculation = (lecture * 10) * lecture_rate + (lab * 10) * lab_rate + (final * final_rate);
-
-            output_str += '<h3 mt-3>Hourly Pay Calculation</h3><div class="bg-light p-5 text-dark rounded shadow border border-1">' + 'Your compensation using the hourly-pay method would be: <strong>$' + formatNumber(hourly_calculation.toFixed(2)) + '</strong>. This calculation is based on a 10-week quarter.</div>';
-
-            if (parity_calculation > hourly_calculation) {
-                output_str += '<div class="mt-4 alert alert-success shadow">Your parity pay is greater than your hourly pay. Hence, you will be compensated the parity pay.</div>';
-            } else {
-                output_str += '<div class="mt-4 alert alert-success shadow">Your hourly pay is greater than your parity pay. Hence, you will be compensated the hourly pay.</div>';
-            }
-
-            output.innerHTML = output_str;
-        });
-    }
+        showResults(html);
+    });
 });
 
 // const qtr_pay = 18798.48;
@@ -129,12 +149,14 @@ const qtr_pay = 19362.48;
 // const qtr_pay_nursing = 24720;
 
 
+// Part-time faculty hourly rates, 2025-2027 contract
+// (librarians and counselors are paid at the lecture rate for their status)
 const rates = {
     adjunct: {
         general: {
-            lecture_rate: 93.18,
-            lab_rate: 79.59,
-            final_rate: 180.36
+            lecture_rate: 85.48,
+            lab_rate: 73.01,
+            final_rate: 165.45
         }
         // ,
         // nursing: {
@@ -145,9 +167,9 @@ const rates = {
     },
     affiliate: {
         general: {
-            lecture_rate: 105.35,
-            lab_rate: 91.61,
-            final_rate: 206.13
+            lecture_rate: 96.64,
+            lab_rate: 84.04,
+            final_rate: 189.09
         }
         // ,
         // nursing: {
@@ -158,9 +180,9 @@ const rates = {
     },
     associate: {
         general: {
-            lecture_rate: 107.07,
-            lab_rate: 93.04,
-            final_rate: 208.98
+            lecture_rate: 98.22,
+            lab_rate: 85.35,
+            final_rate: 191.71
         }
         // ,
         // nursing: {
@@ -188,53 +210,39 @@ function formatNumber(num) {
     return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,');
 }
 
-// document.addEventListener('DOMContentLoaded', () => {
-//     const chromeMessage = document.getElementById('extension');
-
-//     // Check for Chrome-based browsers using the user agent
-//     const isChromeBased = !!window.chrome && /chrome|chromium|crios/i.test(navigator.userAgent);
-
-//     if (isChromeBased) {
-//         chromeMessage.style.display = 'block'; // Show the <p> tag
-//     }
-// });
-
 // ========== ADDITIONAL POLISH FEATURES ==========
 
 // Scroll to Top Button
 const scrollTopBtn = document.getElementById('scrollTopBtn');
 
 window.addEventListener('scroll', () => {
-    if (window.scrollY > 300) {
-        scrollTopBtn.classList.add('show');
-    } else {
-        scrollTopBtn.classList.remove('show');
-    }
+    scrollTopBtn.classList.toggle('show', window.scrollY > 300);
 });
 
 scrollTopBtn.addEventListener('click', () => {
-    window.scrollTo({
-        top: 0,
-        behavior: 'smooth'
-    });
+    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
 });
 
-// Progress Step Tracking
+// Progress Step Tracking (visual state + screen-reader state)
 function updateProgressStep(stepNumber) {
-    const steps = document.querySelectorAll('.progress-step');
-    steps.forEach((step, index) => {
+    document.querySelectorAll('.progress-step').forEach((step, index) => {
         const stepNum = index + 1;
+        const statusText = step.querySelector('.step-status');
         step.classList.remove('active', 'completed');
+        step.removeAttribute('aria-current');
+        statusText.textContent = '';
 
         if (stepNum === stepNumber) {
             step.classList.add('active');
+            step.setAttribute('aria-current', 'step');
+            statusText.textContent = ' (current step)';
         } else if (stepNum < stepNumber) {
             step.classList.add('completed');
+            statusText.textContent = ' (completed)';
         }
     });
 }
 
-// Track form interactions
 document.getElementById('dept').addEventListener('change', function () {
     if (this.value !== '-') {
         updateProgressStep(2);
@@ -253,138 +261,98 @@ document.getElementById('status').addEventListener('change', function () {
     }
 });
 
-// Smooth scroll to results after calculation
-function scrollToResults() {
-    const output = document.getElementById('output');
-    if (output.innerHTML !== '') {
-        setTimeout(() => {
-            output.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 300);
-    }
-}
-
-// Update existing calculation functions to include scroll
-const originalCalc = document.querySelector('#calc');
-if (originalCalc) {
-    originalCalc.addEventListener('click', () => {
-        setTimeout(scrollToResults, 100);
-    });
-}
-
-const originalBoth = document.querySelector('#both');
-if (originalBoth) {
-    originalBoth.addEventListener('click', () => {
-        setTimeout(scrollToResults, 100);
-    });
-}
-
 // Reset Form Functionality
-const resetBtn = document.getElementById('resetBtn');
-if (resetBtn) {
-    resetBtn.addEventListener('click', () => {
-        // Reset all form fields
-        document.getElementById('dept').value = '-';
-        document.getElementById('hours').value = '0';
-        document.getElementById('status').value = '-';
-        document.getElementById('lecture').value = '0';
-        document.getElementById('lab').value = '0';
-        document.getElementById('final').value = '0';
+document.getElementById('resetBtn').addEventListener('click', () => {
+    ['dept', 'hours', 'status', 'lecture', 'lab', 'final'].forEach(id => clearError(id));
 
-        // Clear results
-        document.getElementById('output').innerHTML = '';
+    document.getElementById('dept').value = '-';
+    document.getElementById('hours').value = '0';
+    document.getElementById('status').value = '-';
+    document.getElementById('lecture').value = '0';
+    document.getElementById('lab').value = '0';
+    document.getElementById('final').value = '0';
 
-        // Reset progress tracker to step 1
-        updateProgressStep(1);
+    document.getElementById('output').innerHTML = '';
+    updateProgressStep(1);
 
-        // Smooth scroll to top of form (progress breadcrumb)
-        const progressTracker = document.querySelector('.progress-breadcrumb');
-        if (progressTracker) {
-            progressTracker.scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
-        }
-        setTimeout(() => {
-            resetBtn.style.transform = 'rotate(0deg)';
-        }, 300);
-    });
-}
+    const progressTracker = document.querySelector('.progress-breadcrumb');
+    progressTracker.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
+    document.getElementById('dept').focus({ preventScroll: true });
+});
 
-// Install Instructions Modal
+// ========== INSTALL INSTRUCTIONS MODAL ==========
 document.addEventListener('DOMContentLoaded', () => {
     const installHelpBtn = document.getElementById('installHelp');
     const installModal = document.getElementById('installModal');
     const closeModalBtn = document.getElementById('closeModal');
+    // Everything behind the dialog; made inert while it is open
+    const background = document.querySelectorAll('body > header, body > main, body > footer, #scrollTopBtn');
+    let opener = null;
 
-    // Detect platform
     function detectPlatform() {
         const userAgent = navigator.userAgent || navigator.vendor || window.opera;
-
-        // iOS detection
         if (/iPad|iPhone|iPod/.test(userAgent) && !window.MSStream) {
             return 'ios';
         }
-
-        // Android detection
         if (/android/i.test(userAgent)) {
             return 'android';
         }
-
-        // Desktop
         return 'desktop';
     }
 
-    // Show appropriate instructions based on platform
     function showInstallInstructions() {
         const platform = detectPlatform();
+        document.getElementById('iosInstructions').style.display = platform === 'ios' ? 'block' : 'none';
+        document.getElementById('androidInstructions').style.display = platform === 'android' ? 'block' : 'none';
+        document.getElementById('desktopInstructions').style.display = platform === 'desktop' ? 'block' : 'none';
 
-        // Hide all instructions first
-        document.getElementById('iosInstructions').style.display = 'none';
-        document.getElementById('androidInstructions').style.display = 'none';
-        document.getElementById('desktopInstructions').style.display = 'none';
-
-        // Show platform-specific instructions
-        if (platform === 'ios') {
-            document.getElementById('iosInstructions').style.display = 'block';
-        } else if (platform === 'android') {
-            document.getElementById('androidInstructions').style.display = 'block';
-        } else {
-            document.getElementById('desktopInstructions').style.display = 'block';
-        }
-
-        // Show modal
+        opener = document.activeElement;
         installModal.classList.add('show');
-        document.body.style.overflow = 'hidden'; // Prevent scrolling
+        document.body.style.overflow = 'hidden';
+        background.forEach(el => { el.inert = true; });
+        closeModalBtn.focus();
     }
 
-    // Close modal
     function closeInstallModal() {
         installModal.classList.remove('show');
-        document.body.style.overflow = ''; // Restore scrolling
+        document.body.style.overflow = '';
+        background.forEach(el => { el.inert = false; });
+        if (opener) {
+            opener.focus();
+        }
     }
 
-    // Event listeners
-    if (installHelpBtn) {
-        installHelpBtn.addEventListener('click', showInstallInstructions);
+    // Keep Tab inside the dialog (backup for browsers without `inert`)
+    function trapFocus(e) {
+        const focusable = installModal.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+        }
     }
 
-    if (closeModalBtn) {
-        closeModalBtn.addEventListener('click', closeInstallModal);
-    }
+    installHelpBtn.addEventListener('click', showInstallInstructions);
+    closeModalBtn.addEventListener('click', closeInstallModal);
 
-    // Close modal when clicking outside
-    if (installModal) {
-        installModal.addEventListener('click', (e) => {
-            if (e.target === installModal) {
-                closeInstallModal();
-            }
-        });
-    }
-
-    // Close modal on Escape key
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && installModal.classList.contains('show')) {
+    installModal.addEventListener('click', (e) => {
+        if (e.target === installModal) {
             closeInstallModal();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (!installModal.classList.contains('show')) {
+            return;
+        }
+        if (e.key === 'Escape') {
+            closeInstallModal();
+        } else if (e.key === 'Tab') {
+            trapFocus(e);
         }
     });
 });
