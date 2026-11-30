@@ -47,7 +47,9 @@
 
 // ========== PAY DATA (update these each contract) ==========
 
-// Parity pay: what a FULL-LOAD quarter pays, already at 72% of step A.
+// Parity pay: what a FULL-LOAD quarter pays.
+// To get it, take the contract's ANNUAL parity salary and divide by 3 quarters
+// (2025-2027: $62,049 a year ÷ 3 = $20,683).
 // The calculator pro-rates it by the faculty member's share of a full load.
 // Earlier contracts, kept for reference:
 //   18798.48
