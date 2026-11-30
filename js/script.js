@@ -1,148 +1,6 @@
 // script.js
 
-// ========== FORM VALIDATION ==========
-
-// Show an inline error, link it to the field for screen readers, and move focus there
-function showError(fieldId, message) {
-    const field = document.getElementById(fieldId);
-    const errorId = `${fieldId}-error`;
-
-    clearError(fieldId);
-
-    const errorDiv = document.createElement('div');
-    errorDiv.id = errorId;
-    errorDiv.className = 'error-message show';
-    errorDiv.textContent = message;
-    field.parentNode.insertBefore(errorDiv, field.nextSibling);
-
-    field.classList.add('error');
-    field.setAttribute('aria-invalid', 'true');
-    const describedBy = field.getAttribute('aria-describedby');
-    field.setAttribute('aria-describedby', describedBy ? `${errorId} ${describedBy}` : errorId);
-
-    field.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
-    field.focus();
-}
-
-function clearError(fieldId) {
-    const field = document.getElementById(fieldId);
-    const errorId = `${fieldId}-error`;
-    const errorDiv = document.getElementById(errorId);
-
-    if (errorDiv) {
-        errorDiv.remove();
-    }
-    if (field) {
-        field.classList.remove('error');
-        field.removeAttribute('aria-invalid');
-        const describedBy = (field.getAttribute('aria-describedby') || '')
-            .split(' ')
-            .filter(id => id && id !== errorId)
-            .join(' ');
-        if (describedBy) {
-            field.setAttribute('aria-describedby', describedBy);
-        } else {
-            field.removeAttribute('aria-describedby');
-        }
-    }
-}
-
-function prefersReducedMotion() {
-    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-}
-
-function formatMoney(amount) {
-    return '$' + formatNumber(amount.toFixed(2));
-}
-
-function parityHtml(amount) {
-    return '<h2 class="pt-3 font-weight-bold">Your Results</h2>' +
-        '<h3>Parity-Pay Calculation</h3>' +
-        '<div class="bg-light p-5 rounded mb-3 shadow border border-1">' +
-        'Your compensation at 72% parity pay would be: <strong>' + formatMoney(amount) + '</strong></div>';
-}
-
-function showResults(html) {
-    const output = document.getElementById('output');
-    output.innerHTML = html;
-    setTimeout(() => {
-        output.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
-    }, 100);
-}
-
-// ========== CALCULATIONS ==========
-
-document.addEventListener('DOMContentLoaded', () => {
-    ['dept', 'hours', 'status', 'lecture', 'lab', 'final'].forEach(id => {
-        document.getElementById(id).addEventListener('change', () => clearError(id));
-    });
-
-    // Parity pay only
-    document.getElementById('calc').addEventListener('click', () => {
-        const dept = document.getElementById('dept').value;
-        const hours = parseInt(document.getElementById('hours').value, 10);
-
-        if (dept === '-') {
-            showError('dept', 'Please select a Department');
-            return;
-        }
-        if (hours === 0) {
-            showError('hours', 'Please select the number of contact hours you teach');
-            return;
-        }
-
-        const parity = (hours / parseInt(dept, 10)) * qtr_pay;
-        showResults(parityHtml(parity));
-    });
-
-    // Parity pay and hourly pay
-    document.getElementById('both').addEventListener('click', () => {
-        const dept = document.getElementById('dept').value;
-        const hours = parseInt(document.getElementById('hours').value, 10);
-        const status = document.getElementById('status').value;
-        const lecture = parseInt(document.getElementById('lecture').value, 10);
-        const lab = parseInt(document.getElementById('lab').value, 10);
-        const final = parseInt(document.getElementById('final').value, 10);
-
-        if (dept === '-') {
-            showError('dept', 'Please select a Department');
-            return;
-        }
-        if (status === '-') {
-            showError('status', 'Please select a Status');
-            return;
-        }
-        if (hours === 0 && lecture === 0 && lab === 0 && final === 0) {
-            showError('hours', 'Please select your contact hours, or your lecture hours, lab hours or final exams');
-            return;
-        }
-
-        const parity = (hours / parseInt(dept, 10)) * qtr_pay;
-        const r = rates[status].general;
-        const hourly = (lecture * 10) * r.lecture_rate + (lab * 10) * r.lab_rate + (final * r.final_rate);
-
-        let html = parityHtml(parity);
-        html += '<h3 class="mt-3">Hourly Pay Calculation</h3>' +
-            '<div class="bg-light p-5 text-dark rounded shadow border border-1">' +
-            'Your compensation using the hourly-pay method would be: <strong>' + formatMoney(hourly) +
-            '</strong>. This calculation is based on a 10-week quarter.</div>';
-
-        // Compare rounded cents so the message matches the amounts shown
-        const parityCents = Math.round(parity * 100);
-        const hourlyCents = Math.round(hourly * 100);
-        let verdict;
-        if (parityCents > hourlyCents) {
-            verdict = 'Your parity pay is greater than your hourly pay. Hence, you will be compensated the parity pay.';
-        } else if (hourlyCents > parityCents) {
-            verdict = 'Your hourly pay is greater than your parity pay. Hence, you will be compensated the hourly pay.';
-        } else {
-            verdict = 'Your parity pay and hourly pay are the same.';
-        }
-        html += '<div class="mt-4 alert alert-success shadow">' + verdict + '</div>';
-
-        showResults(html);
-    });
-});
+// ========== PAY DATA ==========
 
 // const qtr_pay = 18798.48;
 const qtr_pay = 19362.48;
@@ -206,13 +64,277 @@ const rates = {
     }
 };
 
+const WEEKS_PER_QUARTER = 10;
+const STATUS_NAMES = { adjunct: 'Adjunct', affiliate: 'Affiliate / Moonlight', associate: 'Associate' };
+
+// ========== HELPERS ==========
+
 function formatNumber(num) {
     return num.toString().replace(/(\d)(?=(\d{3})+(?!\d))/g, '$1,');
 }
 
-// ========== ADDITIONAL POLISH FEATURES ==========
+function formatMoney(amount) {
+    return '$' + formatNumber(amount.toFixed(2));
+}
 
-// Scroll to Top Button
+function prefersReducedMotion() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+function scrollBehavior() {
+    return prefersReducedMotion() ? 'auto' : 'smooth';
+}
+
+function plural(n, one, many) {
+    return n === 1 ? one : many;
+}
+
+// ========== CALCULATION ==========
+
+// Read the form and work out whichever methods have enough input
+function readForm() {
+    const dept = document.getElementById('dept');
+    const num = id => parseInt(document.getElementById(id).value, 10);
+    return {
+        deptLoad: dept.value === '-' ? null : parseInt(dept.value, 10),
+        deptName: dept.value === '-' ? '' : dept.options[dept.selectedIndex].text,
+        hours: num('hours'),
+        status: document.getElementById('status').value,
+        lecture: num('lecture'),
+        lab: num('lab'),
+        final: num('final')
+    };
+}
+
+function calculate(f) {
+    let parity = null;
+    if (f.deptLoad && f.hours > 0) {
+        parity = { amount: (f.hours / f.deptLoad) * qtr_pay };
+    }
+
+    let hourly = null;
+    if (f.status !== '-' && (f.lecture + f.lab + f.final) > 0) {
+        const r = rates[f.status].general;
+        const lines = [];
+        if (f.lecture > 0) {
+            lines.push({
+                text: `${f.lecture} lecture ${plural(f.lecture, 'hr', 'hrs')} × ${WEEKS_PER_QUARTER} wks × ${formatMoney(r.lecture_rate)}`,
+                amount: f.lecture * WEEKS_PER_QUARTER * r.lecture_rate
+            });
+        }
+        if (f.lab > 0) {
+            lines.push({
+                text: `${f.lab} lab ${plural(f.lab, 'hr', 'hrs')} × ${WEEKS_PER_QUARTER} wks × ${formatMoney(r.lab_rate)}`,
+                amount: f.lab * WEEKS_PER_QUARTER * r.lab_rate
+            });
+        }
+        if (f.final > 0) {
+            lines.push({
+                text: `${f.final} final ${plural(f.final, 'exam', 'exams')} × ${formatMoney(r.final_rate)}`,
+                amount: f.final * r.final_rate
+            });
+        }
+        hourly = { amount: lines.reduce((sum, l) => sum + l.amount, 0), lines };
+    }
+
+    // Compare rounded cents so the verdict matches the amounts shown
+    let winner = null;
+    if (parity && hourly) {
+        const p = Math.round(parity.amount * 100);
+        const h = Math.round(hourly.amount * 100);
+        winner = p > h ? 'parity' : h > p ? 'hourly' : 'tie';
+    } else if (parity) {
+        winner = 'parity';
+    } else if (hourly) {
+        winner = 'hourly';
+    }
+
+    return { parity, hourly, winner };
+}
+
+// ========== RENDERING ==========
+
+function summaryHtml(f, result) {
+    const { parity, hourly, winner } = result;
+    if (!winner) {
+        return null;
+    }
+
+    let kicker, amount, method;
+    if (parity && hourly) {
+        kicker = 'You’ll be paid';
+        if (winner === 'tie') {
+            amount = parity.amount;
+            method = 'Parity and hourly pay are the same';
+        } else {
+            const best = winner === 'parity' ? parity : hourly;
+            const other = winner === 'parity' ? hourly : parity;
+            amount = best.amount;
+            method = `${winner === 'parity' ? 'Parity pay' : 'Hourly pay'} — ${formatMoney(best.amount - other.amount)} more than ${winner === 'parity' ? 'hourly' : 'parity'} pay`;
+        }
+    } else if (parity) {
+        kicker = 'Estimated parity pay';
+        amount = parity.amount;
+        method = 'Add your hourly-pay details to compare';
+    } else {
+        kicker = 'Estimated hourly pay';
+        amount = hourly.amount;
+        method = 'Add your department and contact hours to compare';
+    }
+
+    return `<p class="results-kicker">${kicker}</p>` +
+        `<p class="results-amount">${formatMoney(amount)}</p>` +
+        `<p class="results-method">${method}</p>`;
+}
+
+function parityCardHtml(f, result) {
+    const { parity, winner } = result;
+    if (!parity) {
+        return `<div class="method-card is-pending">
+            <h3>Parity pay</h3>
+            <p class="method-hint">Choose your department and the number of contact hours you teach.</p>
+        </div>`;
+    }
+    const higher = winner === 'parity' && result.hourly;
+    return `<div class="method-card${higher ? ' is-higher' : ''}">
+        <h3>Parity pay${higher ? '<span class="badge-higher">Higher</span>' : ''}</h3>
+        <p class="method-amount">${formatMoney(parity.amount)}</p>
+        <ul class="math">
+            <li><span>${f.hours} of ${f.deptLoad} contact hours</span><span class="math-note">full load for ${f.deptName}</span></li>
+            <li><span>× ${formatMoney(qtr_pay)}</span><span class="math-note">full-load quarterly pay at 72% parity</span></li>
+        </ul>
+    </div>`;
+}
+
+function hourlyCardHtml(f, result) {
+    const { hourly, winner } = result;
+    if (!hourly) {
+        const need = f.status === '-'
+            ? 'Choose your status and enter your lecture hours, lab hours or final exams.'
+            : 'Enter your lecture hours, lab hours or final exams.';
+        return `<div class="method-card is-pending">
+            <h3>Hourly pay</h3>
+            <p class="method-hint">${need}</p>
+        </div>`;
+    }
+    const higher = winner === 'hourly' && result.parity;
+    const lines = hourly.lines
+        .map(l => `<li><span>${l.text}</span><span class="math-amount">${formatMoney(l.amount)}</span></li>`)
+        .join('');
+    return `<div class="method-card${higher ? ' is-higher' : ''}">
+        <h3>Hourly pay${higher ? '<span class="badge-higher">Higher</span>' : ''}</h3>
+        <p class="method-amount">${formatMoney(hourly.amount)}</p>
+        <ul class="math">${lines}</ul>
+        <p class="math-footnote">${STATUS_NAMES[f.status]} rates, ${WEEKS_PER_QUARTER}-week quarter.</p>
+    </div>`;
+}
+
+const EMPTY_SUMMARY = document.getElementById('results-summary').innerHTML;
+let currentBar = null; // { label, amount } shown in the phone bar, or null
+
+function update() {
+    const f = readForm();
+    const result = calculate(f);
+    const summary = document.getElementById('results-summary');
+    const detail = document.getElementById('results-detail');
+
+    const html = summaryHtml(f, result);
+    const newSummary = html || EMPTY_SUMMARY;
+    // Only touch the live region when the text actually changes, so screen
+    // readers aren't re-announcing the same total
+    if (summary.innerHTML !== newSummary) {
+        summary.innerHTML = newSummary;
+    }
+    summary.classList.toggle('is-empty', !html);
+
+    detail.innerHTML = html
+        ? `<div class="method-grid">${parityCardHtml(f, result)}${hourlyCardHtml(f, result)}</div>`
+        : '';
+
+    if (html) {
+        const best = result.winner === 'hourly' ? result.hourly : result.parity;
+        const label = result.winner === 'tie' ? 'Parity = hourly pay'
+            : result.winner === 'parity' ? 'Parity pay' : 'Hourly pay';
+        currentBar = { label, amount: formatMoney(best.amount) };
+    } else {
+        currentBar = null;
+    }
+    updateResultsBar();
+}
+
+// ========== PHONE RESULTS BAR ==========
+
+const resultsPanel = document.getElementById('results');
+const resultsBar = document.getElementById('resultsBar');
+// Only on phone/tablet-sized screens tall enough that the bar doesn't crowd the form
+const narrowScreen = window.matchMedia('(max-width: 991.98px) and (min-height: 500px)');
+let resultsInView = false;
+
+function updateResultsBar() {
+    const show = !!currentBar && narrowScreen.matches && !resultsInView;
+    if (currentBar) {
+        document.getElementById('resultsBarLabel').textContent = currentBar.label;
+        document.getElementById('resultsBarAmount').textContent = currentBar.amount;
+    }
+    resultsBar.hidden = !show;
+    document.body.classList.toggle('has-results-bar', show);
+    document.documentElement.classList.toggle('has-results-bar', show);
+}
+
+// WCAG 2.4.11: never let the fixed bar or back-to-top button hide the focused control.
+// (scroll-padding handles most browsers; this covers the rest.)
+document.addEventListener('focusin', e => {
+    if (resultsBar.hidden || e.target === resultsBar || e.target === scrollTopBtn) {
+        return;
+    }
+    const r = e.target.getBoundingClientRect();
+    const tops = [resultsBar, scrollTopBtn]
+        .filter(el => !el.hidden && getComputedStyle(el).display !== 'none')
+        .map(el => el.getBoundingClientRect().top);
+    const clearLine = Math.min(...tops) - 8;
+    if (r.bottom > clearLine) {
+        window.scrollBy({ top: r.bottom - clearLine, behavior: 'auto' });
+    }
+});
+
+// Hide the bar only once the big total itself is on screen (above the bar's area)
+new IntersectionObserver(entries => {
+    resultsInView = entries[0].isIntersecting;
+    updateResultsBar();
+}, { rootMargin: '0px 0px -100px 0px', threshold: 0.6 }).observe(document.getElementById('results-summary'));
+
+narrowScreen.addEventListener('change', updateResultsBar);
+
+resultsBar.addEventListener('click', () => {
+    resultsPanel.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    document.getElementById('results-title').focus({ preventScroll: true });
+});
+
+// ========== FORM EVENTS ==========
+
+['dept', 'hours', 'status', 'lecture', 'lab', 'final'].forEach(id => {
+    document.getElementById(id).addEventListener('change', update);
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+    document.getElementById('dept').value = '-';
+    document.getElementById('hours').value = '0';
+    document.getElementById('status').value = '-';
+    document.getElementById('lecture').value = '0';
+    document.getElementById('lab').value = '0';
+    document.getElementById('final').value = '0';
+    update();
+
+    document.getElementById('calculator-form').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
+    document.getElementById('dept').focus({ preventScroll: true });
+});
+
+// Browsers can restore earlier selections on back/forward; show their result
+update();
+window.addEventListener('pageshow', update);
+
+// ========== SCROLL TO TOP ==========
+
 const scrollTopBtn = document.getElementById('scrollTopBtn');
 
 window.addEventListener('scroll', () => {
@@ -220,64 +342,7 @@ window.addEventListener('scroll', () => {
 });
 
 scrollTopBtn.addEventListener('click', () => {
-    window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
-});
-
-// Progress Step Tracking (visual state + screen-reader state)
-function updateProgressStep(stepNumber) {
-    document.querySelectorAll('.progress-step').forEach((step, index) => {
-        const stepNum = index + 1;
-        const statusText = step.querySelector('.step-status');
-        step.classList.remove('active', 'completed');
-        step.removeAttribute('aria-current');
-        statusText.textContent = '';
-
-        if (stepNum === stepNumber) {
-            step.classList.add('active');
-            step.setAttribute('aria-current', 'step');
-            statusText.textContent = ' (current step)';
-        } else if (stepNum < stepNumber) {
-            step.classList.add('completed');
-            statusText.textContent = ' (completed)';
-        }
-    });
-}
-
-document.getElementById('dept').addEventListener('change', function () {
-    if (this.value !== '-') {
-        updateProgressStep(2);
-    }
-});
-
-document.getElementById('hours').addEventListener('change', function () {
-    if (this.value !== '0') {
-        updateProgressStep(3);
-    }
-});
-
-document.getElementById('status').addEventListener('change', function () {
-    if (this.value !== '-') {
-        updateProgressStep(4);
-    }
-});
-
-// Reset Form Functionality
-document.getElementById('resetBtn').addEventListener('click', () => {
-    ['dept', 'hours', 'status', 'lecture', 'lab', 'final'].forEach(id => clearError(id));
-
-    document.getElementById('dept').value = '-';
-    document.getElementById('hours').value = '0';
-    document.getElementById('status').value = '-';
-    document.getElementById('lecture').value = '0';
-    document.getElementById('lab').value = '0';
-    document.getElementById('final').value = '0';
-
-    document.getElementById('output').innerHTML = '';
-    updateProgressStep(1);
-
-    const progressTracker = document.querySelector('.progress-breadcrumb');
-    progressTracker.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' });
-    document.getElementById('dept').focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: scrollBehavior() });
 });
 
 // ========== INSTALL INSTRUCTIONS MODAL ==========
@@ -286,7 +351,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const installModal = document.getElementById('installModal');
     const closeModalBtn = document.getElementById('closeModal');
     // Everything behind the dialog; made inert while it is open
-    const background = document.querySelectorAll('body > header, body > main, body > footer, #scrollTopBtn');
+    const background = document.querySelectorAll('body > header, body > main, body > footer, #scrollTopBtn, #resultsBar');
     let opener = null;
 
     function detectPlatform() {
