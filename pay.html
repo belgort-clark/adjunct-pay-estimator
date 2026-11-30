@@ -38,7 +38,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?version=3.1">
+    <link rel="stylesheet" href="css/style.css?version=3.2">
     <title>Clark College Adjunct Pay Estimator</title>
 </head>
 
@@ -370,7 +370,7 @@
                                 Elgort</a>&nbsp;<span aria-hidden="true">🍕🐥</span><br>Clark College Computer
                             Technology
                             Department<br>
-                            <br>Version 3.1 - November 29, 2026
+                            <br>Version 3.2 - November 29, 2026
                             <br><br>
                             <button id="installHelp"
                                 class="btn btn-sm btn-outline-secondary mt-2">
@@ -398,7 +398,7 @@
                 <span class="results-bar-label" id="resultsBarLabel"></span>
                 <span class="results-bar-amount" id="resultsBarAmount"></span>
             </span>
-            <span class="results-bar-link">Breakdown
+            <span class="results-bar-cta">Breakdown
                 <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"
                     width="18" height="18" viewBox="0 0 24 24" fill="none"
                     stroke="currentColor" stroke-width="2.5"
@@ -506,22 +506,27 @@
             </div>
         </div>
 
-        <script src="js/script.js?version=3.1"></script>
+        <script src="js/script.js?version=3.2"></script>
 
         <!-- Service Worker Registration for PWA -->
         <script>
+            // Turns on offline support (see service-worker.js). When a new version
+            // of the app is published, this reloads the page once so people get
+            // the new rates and design without having to refresh by hand.
             if ('serviceWorker' in navigator) {
                 window.addEventListener('load', () => {
-                    // True only if an older version was already controlling this page
+                    // True only if an older version was already running this page.
+                    // On someone's very first visit there's nothing to replace, so
+                    // we skip the reload.
                     const hadController = !!navigator.serviceWorker.controller;
                     navigator.serviceWorker.register('./service-worker.js')
                         .then(registration => {
                             console.log('Service Worker registered successfully:', registration.scope);
 
-                            // Check for updates every time the page loads
+                            // Ask the server whether service-worker.js has changed
                             registration.update();
 
-                            // Listen for updates
+                            // A new version finished installing: reload onto it
                             registration.addEventListener('updatefound', () => {
                                 const newWorker = registration.installing;
                                 newWorker.addEventListener('statechange', () => {

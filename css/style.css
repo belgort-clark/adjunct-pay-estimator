@@ -836,14 +836,19 @@ a:focus-visible {
     font-variant-numeric: tabular-nums;
 }
 
-.results-bar-link {
+/* A chip, not an underline: the whole bar is a button, not a link */
+.results-bar-cta {
     display: flex;
+    flex: none;
     align-items: center;
     gap: 0.25rem;
     margin-left: auto;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    padding: 0.35rem 0.6rem 0.35rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.12);
+    font-size: 0.95rem;
+    font-weight: 700;
 }
 
 @media (min-width: 992px), (max-height: 499.98px) {

@@ -1,5 +1,22 @@
-// Service Worker for Clark College Adjunct Pay Estimator PWA
-const CACHE_NAME = 'clark-pay-estimator-v3.1';
+/*
+ * Clark College Adjunct Pay Estimator: service worker
+ * Written and maintained by Bruce Elgort
+ *
+ * This is what lets the app work offline once it's been installed or visited.
+ * It sits between the page and the network:
+ *   - Online:  always fetch the latest file from the server (so new rates show
+ *              up right away), and save a copy as we go.
+ *   - Offline: hand back the saved copy instead.
+ *
+ * WHEN YOU RELEASE A NEW VERSION, change CACHE_NAME below to match the version
+ * in pay.html. That's what tells browsers to throw away the old offline copy.
+ * (The full release checklist is at the top of js/script.js.)
+ */
+const CACHE_NAME = 'clark-pay-estimator-v3.2';
+
+// Saved up front on the first visit, so the app works offline even before
+// someone has used every part of it. If you add a new file that the page
+// needs (a new script, stylesheet or image), add it here too.
 const urlsToCache = [
     './pay.html',
     './css/style.css',
@@ -11,8 +28,10 @@ const urlsToCache = [
     'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap'
 ];
 
-// Install event - cache resources (bypassing the browser's HTTP cache so a new
-// version never precaches stale files)
+// Install: save the files above. { cache: 'reload' } skips the browser's own
+// HTTP cache, so a new version never saves stale copies of the old files.
+// skipWaiting() lets the new version take over right away instead of waiting
+// for every open tab to close.
 self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
@@ -20,17 +39,17 @@ self.addEventListener('install', event => {
                 console.log('Opened cache');
                 return cache.addAll(urlsToCache.map(url => new Request(url, { cache: 'reload' })));
             })
-            .then(() => self.skipWaiting()) // Activate immediately
+            .then(() => self.skipWaiting())
     );
 });
 
-// Fetch event - network first for everything, so rate changes show up as soon
-// as the user is online; fall back to the cache when offline.
+// Fetch: network first, cache as the fallback (see the note at the top).
 self.addEventListener('fetch', event => {
     const request = event.request;
     const url = new URL(request.url);
 
-    // Only handle ordinary web GET requests (skip POSTs, browser-extension URLs, etc.)
+    // Leave anything unusual to the browser: only ordinary http(s) GET
+    // requests are handled here (not form posts, browser-extension URLs, etc.).
     if (request.method !== 'GET' || !url.protocol.startsWith('http')) {
         return;
     }
@@ -38,7 +57,9 @@ self.addEventListener('fetch', event => {
     event.respondWith(
         fetch(request)
             .then(response => {
-                // Cache successful responses (and opaque cross-origin ones like Google Fonts)
+                // Save a copy of good responses. "Opaque" responses come from
+                // other sites (Google Fonts, the Bootstrap CDN); we can't read
+                // their status, but they're still worth keeping for offline use.
                 if (response.ok || response.type === 'opaque') {
                     const responseClone = response.clone();
                     caches.open(CACHE_NAME).then(cache => cache.put(request, responseClone));
@@ -46,8 +67,9 @@ self.addEventListener('fetch', event => {
                 return response;
             })
             .catch(() =>
-                // Offline: exact match first, then ignore ?version=... so the
-                // precached js/script.js serves js/script.js?version=2.7
+                // Offline. Look for an exact match first. For our own files,
+                // also ignore the ?version=X.Y part of the address, so the
+                // saved js/script.js can stand in for js/script.js?version=3.2.
                 caches.match(request).then(cached =>
                     cached || (url.origin === self.location.origin
                         ? caches.match(request, { ignoreSearch: true })
@@ -57,7 +79,8 @@ self.addEventListener('fetch', event => {
     );
 });
 
-// Activate event - clean up old caches and take control immediately
+// Activate: delete every cache except the current version's, then take
+// control of any pages that are already open.
 self.addEventListener('activate', event => {
     const cacheWhitelist = [CACHE_NAME];
 
@@ -71,6 +94,6 @@ self.addEventListener('activate', event => {
                     }
                 })
             );
-        }).then(() => self.clients.claim()) // Take control of all pages immediately
+        }).then(() => self.clients.claim())
     );
 });
