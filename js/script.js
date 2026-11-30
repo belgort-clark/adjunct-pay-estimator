@@ -47,14 +47,16 @@
 
 // ========== PAY DATA (update these each contract) ==========
 
-// Parity pay: what a FULL-LOAD quarter pays.
-// To get it, take the contract's ANNUAL parity salary and divide by 3 quarters
-// (2025-2027: $62,049 a year ÷ 3 = $20,683).
+// Parity pay: what a FULL-LOAD quarter pays a part-time faculty member.
+// How to work it out from the contract:
+//   1. Take the annual step A salary and divide by 3 quarters.
+//   2. Multiply by 72% (parity).
+//   2025-2027: $82,775 ÷ 3 = $27,591.67 a quarter × 0.72 = $19,866
 // The calculator pro-rates it by the faculty member's share of a full load.
 // Earlier contracts, kept for reference:
 //   18798.48
 //   19362.48
-const qtr_pay = 20683; // 2025-2027 contract
+const qtr_pay = 19866; // 2025-2027 contract
 
 // Nursing had its own (higher) rates under an earlier contract. There's no
 // nursing option in the form today, and these figures are out of date. They're
