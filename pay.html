@@ -38,32 +38,37 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap"
         rel="stylesheet">
-    <link rel="stylesheet" href="css/style.css?version=3.0">
+    <link rel="stylesheet" href="css/style.css?version=3.1">
     <title>Clark College Adjunct Pay Estimator</title>
 </head>
 
 <body>
-    <header class="container mt-3">
-        <div class="navbar navbar-expand-lg rounded rounded-2 shadow p-3">
-            <a class="navbar-brand px-3" href="./pay.html">Clark College Adjunct Pay
-                Estimator</a>
+    <!-- Hero -->
+    <header class="hero">
+        <div class="container">
+            <div class="hero-text">
+                <p class="hero-eyebrow"><span class="text-nowrap">Clark College</span>
+                    &middot; <span class="text-nowrap">Part-Time Faculty</span>
+                    &middot; <span class="text-nowrap">2025&ndash;2027 rates</span></p>
+                <h1 class="hero-title">Adjunct Pay Estimator</h1>
+                <p class="hero-subtitle">See your quarterly pay under parity pay
+                    and hourly pay. You&rsquo;re paid the higher of the two.</p>
+            </div>
         </div>
     </header>
 
-    <main class="container mt-4">
-        <div class="row">
-            <div class="col-12 fs-5">
-                <div
-                    class="bg-light py-1 px-3 rounded rounded-2 border shadow-sm">
-                    <h1 class="fw-bold">Part-Time Professor
-                        Salary Changes</h1>
-                    <p class="fs-5">Part-time and moonlighting faculty can use
+    <main class="container main">
+        <!-- How pay works + rates -->
+        <section class="surface info-card" aria-labelledby="info-title">
+            <h2 class="section-title" id="info-title">How your pay is calculated</h2>
+            <div class="info-copy">
+                <p>Part-time and moonlighting faculty can use
                         the calculator below to compute your compensation. For
                         most part-time faculty, your compensation is <strong>72
                             percent
                             of step A per FTE</strong> (parity pay).</p>
 
-                    <p class="fs-5">Moonlighting full-time faculty and part-time
+                    <p>Moonlighting full-time faculty and part-time
                         professors for which the <strong>parity-pay
                             method</strong> does not yet
                         result in a salary increase that exceeds the
@@ -71,14 +76,15 @@
                         will receive the <strong>hourly pay rate</strong>.
                     </p>
 
-                    <p class="fs-5">Below, you can compute your compensation
+                    <p>Below, you can compute your compensation
                         using each method of payment - <strong>parity
                             pay</strong> & <strong>hourly pay</strong>.
                         The <strong>higher of the two</strong> is how much
                         you'll be compensated.
                     </p>
-                    <h2 class="fw-bold mt-4">Hourly Rates (2025&ndash;2027)</h2>
-                    <div class="table-responsive">
+            </div>
+            <h3 class="subsection-title">Hourly rates (2025&ndash;2027)</h3>
+            <div class="table-responsive">
                         <table class="rates-table">
                             <thead>
                                 <tr>
@@ -119,20 +125,21 @@
                             </tbody>
                         </table>
                     </div>
-                    <p class="fs-6 mt-2">Librarians and counselors are paid at
-                        the lecture rate for their status.</p>
-                </div>
-            </div>
-        </div>
+            <p class="table-note">Librarians and counselors are paid at the
+                lecture rate for their status.</p>
+        </section>
 
-        <div class="row mt-2 gx-lg-5 calculator">
-            <div class="col-lg-7 fs-5" id="calculator-form">
-                <h2><strong>Step 1:</strong> Select Your Department
-                </h2>
-                <div class="form-group col-12 mt-6">
-                    <label for="dept">Select Your Department</label><br>
-                    <select name="dept" id="dept"
-                        class="form-select form-select-lg">
+        <div class="row gx-lg-4 calculator">
+            <div class="col-lg-7" id="calculator-form">
+                <section class="surface form-card" aria-label="Your details">
+                    <!-- Step 1 -->
+                    <div class="form-step">
+                        <h2 class="step-title" id="step1-title">
+                            <span class="step-num" data-step="1"><span class="step-digit" aria-hidden="true">1</span><svg class="step-check" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span><span class="visually-hidden">Step 1: </span>Department<span class="visually-hidden step-state"></span></span>
+                        </h2>
+                        <label class="field-label" for="dept">Your department</label>
+                        <select name="dept" id="dept" class="form-select form-select-lg">
                         <option value="-">Select Department</option>
                         <option value="15">ACCT</option>
                         <option value="15">ACED</option>
@@ -200,116 +207,106 @@
                         <option value="30">TUTR</option>
                         <option value="18">WELD</option>
                         <option value="15">WS</option>
-                    </select>
-                </div>
-                <h2><strong>Step 2:</strong> Select Number of
-                    Contact Hours You Teach</h2>
-                <div class="form-group col-12">
-                    <label for="hours">Number of contact hours</label>
-                    <p id="hours-hint" class="form-text mt-0 mb-2">Leave at 0
-                        if you only want to calculate using the hourly-pay
-                        method.</p>
-                    <select class="form-select form-select-lg" id="hours"
-                        aria-describedby="hours-hint">
-                        <option value="0">0</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                        <option value="9">9</option>
-                        <option value="10">10</option>
-                        <option value="11">11</option>
-                        <option value="12">12</option>
-                        <option value="13">13</option>
-                        <option value="14">14</option>
-                        <option value="15">15</option>
-                        <option value="16">16</option>
-                        <option value="17">17</option>
-                        <option value="18">18</option>
-                        <option value="19">19</option>
-                        <option value="20">20</option>
-                    </select>
-                </div>
-                <h2><strong>Step 3:</strong> Enter Hourly-Pay Details
-                </h2>
-                <div class="form-group col-12">
-                    <label for="status">Select Your Adjunct Status</label>
-                    <select class="form-select form-select-lg" id="status">
-                        <option value="-">Select one</option>
-                        <option value="adjunct">Adjunct</option>
-                        <option value="affiliate">Affiliate / Moonlight</option>
-                        <option value="associate">Associate</option>
-                    </select>
-                    <br>
-                    <label for="lecture">Number of lecture hours</label>
-                    <select class="form-select form-select-lg" id="lecture">
-                        <option value="0">0</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                        <option value="9">9</option>
-                        <option value="10">10</option>
-                        <option value="11">11</option>
-                        <option value="12">12</option>
-                        <option value="13">13</option>
-                        <option value="14">14</option>
-                        <option value="15">15</option>
-                        <option value="16">16</option>
-                        <option value="17">17</option>
-                        <option value="18">18</option>
-                        <option value="19">19</option>
-                        <option value="20">20</option>
-                    </select>
-                    <br>
-                    <label for="lab">Number of lab hours</label>
-                    <select class="form-select form-select-lg" id="lab">
-                        <option value="0">0</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                        <option value="9">9</option>
-                        <option value="10">10</option>
-                        <option value="11">11</option>
-                        <option value="12">12</option>
-                        <option value="13">13</option>
-                        <option value="14">14</option>
-                        <option value="15">15</option>
-                        <option value="16">16</option>
-                        <option value="17">17</option>
-                        <option value="18">18</option>
-                        <option value="19">19</option>
-                        <option value="20">20</option>
-                    </select>
-                    <br>
-                    <label for="final">Number of final exams</label>
-                    <select class="form-select form-select-lg" id="final">
-                        <option value="0">0</option>
-                        <option value="1">1</option>
-                        <option value="2">2</option>
-                        <option value="3">3</option>
-                        <option value="4">4</option>
-                        <option value="5">5</option>
-                        <option value="6">6</option>
-                        <option value="7">7</option>
-                        <option value="8">8</option>
-                    </select>
-                </div>
-                <div class="mt-4">
-                    <button type="button"
+                        </select>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="form-step">
+                        <h2 class="step-title" id="step2-title">
+                            <span class="step-num" data-step="2"><span class="step-digit" aria-hidden="true">2</span><svg class="step-check" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span><span class="visually-hidden">Step 2: </span>Teaching load<span class="visually-hidden step-state"></span></span>
+                        </h2>
+                        <div class="stepper-grid stepper-grid-single">
+                            <div class="stepper">
+                                <label class="field-label" for="hours">Contact hours</label>
+                                <p class="field-hint" id="hours-hint">Leave at 0 if you only want to calculate using the hourly-pay method.</p>
+                                <div class="stepper-control">
+                                    <button type="button" class="stepper-btn" data-target="hours" data-delta="-1"
+                                        aria-label="Decrease contact hours">
+                                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                    <input type="number" class="stepper-input" id="hours" value="0"
+                                        min="0" max="20" step="1" inputmode="numeric" aria-describedby="hours-hint">
+                                    <button type="button" class="stepper-btn" data-target="hours" data-delta="1"
+                                        aria-label="Increase contact hours">
+                                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="form-step">
+                        <h2 class="step-title" id="step3-title">
+                            <span class="step-num" data-step="3"><span class="step-digit" aria-hidden="true">3</span><svg class="step-check" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
+                            <span><span class="visually-hidden">Step 3: </span>Hourly-pay details<span class="visually-hidden step-state"></span></span>
+                        </h2>
+                        <fieldset class="segmented">
+                            <legend class="field-label">Your status</legend>
+                            <div class="segmented-options">
+                                <input type="radio" name="status" id="status-adjunct" value="adjunct">
+                                <label for="status-adjunct">Adjunct</label>
+                                <input type="radio" name="status" id="status-affiliate" value="affiliate">
+                                <label for="status-affiliate">Affiliate / Moonlight</label>
+                                <input type="radio" name="status" id="status-associate" value="associate">
+                                <label for="status-associate">Associate</label>
+                            </div>
+                        </fieldset>
+                        <div class="stepper-grid">
+                            <div class="stepper">
+                                <label class="field-label" for="lecture">Lecture hours</label>
+                                <p class="field-hint" id="lecture-hint">Per week</p>
+                                <div class="stepper-control">
+                                    <button type="button" class="stepper-btn" data-target="lecture" data-delta="-1"
+                                        aria-label="Decrease lecture hours">
+                                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                    <input type="number" class="stepper-input" id="lecture" value="0"
+                                        min="0" max="20" step="1" inputmode="numeric" aria-describedby="lecture-hint">
+                                    <button type="button" class="stepper-btn" data-target="lecture" data-delta="1"
+                                        aria-label="Increase lecture hours">
+                                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="stepper">
+                                <label class="field-label" for="lab">Lab hours</label>
+                                <p class="field-hint" id="lab-hint">Per week</p>
+                                <div class="stepper-control">
+                                    <button type="button" class="stepper-btn" data-target="lab" data-delta="-1"
+                                        aria-label="Decrease lab hours">
+                                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                    <input type="number" class="stepper-input" id="lab" value="0"
+                                        min="0" max="20" step="1" inputmode="numeric" aria-describedby="lab-hint">
+                                    <button type="button" class="stepper-btn" data-target="lab" data-delta="1"
+                                        aria-label="Increase lab hours">
+                                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="stepper">
+                                <label class="field-label" for="final">Final exams</label>
+                                <p class="field-hint" id="final-hint">Flat rate each</p>
+                                <div class="stepper-control">
+                                    <button type="button" class="stepper-btn" data-target="final" data-delta="-1"
+                                        aria-label="Decrease final exams">
+                                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                    <input type="number" class="stepper-input" id="final" value="0"
+                                        min="0" max="8" step="1" inputmode="numeric" aria-describedby="final-hint">
+                                    <button type="button" class="stepper-btn" data-target="final" data-delta="1"
+                                        aria-label="Increase final exams">
+                                        <svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="button"
                         class="btn btn-reset-small shadow-sm px-4 py-2"
                         id="resetBtn">
                         <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"
@@ -324,22 +321,42 @@
                                 </svg>
                         Reset Form
                     </button>
-                </div>
+                    </div>
+                </section>
+                <p class="visually-hidden" id="stepper-status" aria-live="polite"></p>
             </div>
 
             <!-- Results: sticky beside the form on desktop, below it on phones -->
             <div class="col-lg-5">
-                <section id="results" class="results-panel"
+                <section id="results" class="surface results-panel"
                     aria-labelledby="results-title">
-                    <h2 id="results-title" class="results-title"
-                        tabindex="-1">Your Estimate</h2>
-                    <div id="results-summary" class="results-summary is-empty"
-                        aria-live="polite" aria-atomic="true">
-                        <p class="results-empty">Choose your department and
-                            contact hours to see your parity pay. Add your
-                            status and lecture, lab or final-exam hours to
+                    <h2 id="results-title" class="section-title results-title"
+                        tabindex="-1">Your estimate</h2>
+                    <div class="results-hero is-empty" id="results-hero">
+                        <p class="results-empty" id="results-empty">Choose your
+                            department and contact hours to see your parity pay.
+                            Add your status and lecture, lab or final-exam hours to
                             compare it with hourly pay.</p>
+                        <!-- Visual version; the screen-reader version is #results-summary -->
+                        <div class="results-visual" id="results-visual" aria-hidden="true" hidden>
+                            <p class="results-kicker" id="results-kicker"></p>
+                            <p class="results-amount" id="results-amount"></p>
+                            <p class="results-method" id="results-method"></p>
+                            <div class="results-bars" id="results-bars" hidden>
+                                <div class="bar-row" data-method="parity">
+                                    <span class="bar-label">Parity</span>
+                                    <span class="bar-track"><span class="bar-fill"></span></span>
+                                    <span class="bar-value"></span>
+                                </div>
+                                <div class="bar-row" data-method="hourly">
+                                    <span class="bar-label">Hourly</span>
+                                    <span class="bar-track"><span class="bar-fill"></span></span>
+                                    <span class="bar-value"></span>
+                                </div>
+                            </div>
+                        </div>
                     </div>
+                    <p id="results-summary" class="visually-hidden" aria-live="polite" aria-atomic="true"></p>
                     <div id="results-detail" class="results-detail"></div>
                 </section>
             </div>
@@ -353,7 +370,7 @@
                                 Elgort</a>&nbsp;<span aria-hidden="true">🍕🐥</span><br>Clark College Computer
                             Technology
                             Department<br>
-                            <br>Version 3.0 - November 29, 2026
+                            <br>Version 3.1 - November 29, 2026
                             <br><br>
                             <button id="installHelp"
                                 class="btn btn-sm btn-outline-secondary mt-2">
@@ -489,7 +506,7 @@
             </div>
         </div>
 
-        <script src="js/script.js?version=3.0"></script>
+        <script src="js/script.js?version=3.1"></script>
 
         <!-- Service Worker Registration for PWA -->
         <script>

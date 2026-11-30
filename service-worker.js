@@ -1,5 +1,5 @@
 // Service Worker for Clark College Adjunct Pay Estimator PWA
-const CACHE_NAME = 'clark-pay-estimator-v3.0';
+const CACHE_NAME = 'clark-pay-estimator-v3.1';
 const urlsToCache = [
     './pay.html',
     './css/style.css',

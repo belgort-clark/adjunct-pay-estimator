@@ -91,18 +91,34 @@ function plural(n, one, many) {
 
 // ========== CALCULATION ==========
 
+const NUMBER_FIELDS = ['hours', 'lecture', 'lab', 'final'];
+
+// Whole number within the field's min/max; blank or invalid counts as 0
+function fieldValue(id) {
+    const input = document.getElementById(id);
+    const v = parseInt(input.value, 10);
+    if (isNaN(v)) {
+        return 0;
+    }
+    return Math.min(Math.max(v, parseInt(input.min, 10)), parseInt(input.max, 10));
+}
+
+function selectedStatus() {
+    const checked = document.querySelector('input[name="status"]:checked');
+    return checked ? checked.value : '-';
+}
+
 // Read the form and work out whichever methods have enough input
 function readForm() {
     const dept = document.getElementById('dept');
-    const num = id => parseInt(document.getElementById(id).value, 10);
     return {
         deptLoad: dept.value === '-' ? null : parseInt(dept.value, 10),
         deptName: dept.value === '-' ? '' : dept.options[dept.selectedIndex].text,
-        hours: num('hours'),
-        status: document.getElementById('status').value,
-        lecture: num('lecture'),
-        lab: num('lab'),
-        final: num('final')
+        hours: fieldValue('hours'),
+        status: selectedStatus(),
+        lecture: fieldValue('lecture'),
+        lab: fieldValue('lab'),
+        final: fieldValue('final')
     };
 }
 
@@ -154,37 +170,28 @@ function calculate(f) {
 
 // ========== RENDERING ==========
 
-function summaryHtml(f, result) {
+// Headline wording shared by the visual box and the screen-reader sentence
+function headline(result) {
     const { parity, hourly, winner } = result;
     if (!winner) {
         return null;
     }
-
-    let kicker, amount, method;
     if (parity && hourly) {
-        kicker = 'You’ll be paid';
         if (winner === 'tie') {
-            amount = parity.amount;
-            method = 'Parity and hourly pay are the same';
-        } else {
-            const best = winner === 'parity' ? parity : hourly;
-            const other = winner === 'parity' ? hourly : parity;
-            amount = best.amount;
-            method = `${winner === 'parity' ? 'Parity pay' : 'Hourly pay'} — ${formatMoney(best.amount - other.amount)} more than ${winner === 'parity' ? 'hourly' : 'parity'} pay`;
+            return { kicker: 'You’ll be paid', amount: parity.amount, method: 'Parity and hourly pay are the same' };
         }
-    } else if (parity) {
-        kicker = 'Estimated parity pay';
-        amount = parity.amount;
-        method = 'Add your hourly-pay details to compare';
-    } else {
-        kicker = 'Estimated hourly pay';
-        amount = hourly.amount;
-        method = 'Add your department and contact hours to compare';
+        const best = winner === 'parity' ? parity : hourly;
+        const other = winner === 'parity' ? hourly : parity;
+        return {
+            kicker: 'You’ll be paid',
+            amount: best.amount,
+            method: `${winner === 'parity' ? 'Parity pay' : 'Hourly pay'} — ${formatMoney(best.amount - other.amount)} more than ${winner === 'parity' ? 'hourly' : 'parity'} pay`
+        };
     }
-
-    return `<p class="results-kicker">${kicker}</p>` +
-        `<p class="results-amount">${formatMoney(amount)}</p>` +
-        `<p class="results-method">${method}</p>`;
+    if (parity) {
+        return { kicker: 'Estimated parity pay', amount: parity.amount, method: 'Add your hourly-pay details to compare' };
+    }
+    return { kicker: 'Estimated hourly pay', amount: hourly.amount, method: 'Add your department and contact hours to compare' };
 }
 
 function parityCardHtml(f, result) {
@@ -229,33 +236,109 @@ function hourlyCardHtml(f, result) {
     </div>`;
 }
 
-const EMPTY_SUMMARY = document.getElementById('results-summary').innerHTML;
+// Big number counts up/down to the new total (instant with reduced motion)
+let shownAmount = 0;
+let countFrame = null;
+function animateAmount(el, to) {
+    cancelAnimationFrame(countFrame);
+    const from = shownAmount;
+    if (prefersReducedMotion() || Math.abs(to - from) < 0.005) {
+        el.textContent = formatMoney(to);
+        shownAmount = to;
+        return;
+    }
+    const start = performance.now();
+    const duration = 550;
+    const tick = now => {
+        const t = Math.min(1, (now - start) / duration);
+        const eased = 1 - Math.pow(1 - t, 3);
+        shownAmount = from + (to - from) * eased;
+        el.textContent = formatMoney(t < 1 ? shownAmount : to);
+        if (t < 1) {
+            countFrame = requestAnimationFrame(tick);
+        } else {
+            shownAmount = to;
+        }
+    };
+    countFrame = requestAnimationFrame(tick);
+}
+
+function renderBars(result) {
+    const bars = document.getElementById('results-bars');
+    if (!(result.parity && result.hourly)) {
+        bars.hidden = true;
+        return;
+    }
+    bars.hidden = false;
+    const max = Math.max(result.parity.amount, result.hourly.amount);
+    ['parity', 'hourly'].forEach(method => {
+        const row = bars.querySelector(`[data-method="${method}"]`);
+        const amount = result[method].amount;
+        row.classList.toggle('is-win', result.winner === method);
+        row.querySelector('.bar-fill').style.width = `${Math.max(2, (amount / max) * 100)}%`;
+        row.querySelector('.bar-value').textContent = '$' + formatNumber(Math.round(amount).toString());
+    });
+}
+
+// Numbered step circles turn into check marks as each step is completed
+function renderSteps(f) {
+    const done = {
+        1: !!f.deptLoad,
+        2: f.hours > 0,
+        3: f.status !== '-' && (f.lecture + f.lab + f.final) > 0
+    };
+    Object.entries(done).forEach(([n, complete]) => {
+        document.querySelector(`.step-num[data-step="${n}"]`).classList.toggle('is-done', complete);
+        document.querySelector(`#step${n}-title .step-state`).textContent = complete ? ' (complete)' : '';
+    });
+}
+
 let currentBar = null; // { label, amount } shown in the phone bar, or null
+let lastSentence = '';
 
 function update() {
     const f = readForm();
     const result = calculate(f);
-    const summary = document.getElementById('results-summary');
-    const detail = document.getElementById('results-detail');
+    const h = headline(result);
+    const hero = document.getElementById('results-hero');
+    const visual = document.getElementById('results-visual');
 
-    const html = summaryHtml(f, result);
-    const newSummary = html || EMPTY_SUMMARY;
-    // Only touch the live region when the text actually changes, so screen
-    // readers aren't re-announcing the same total
-    if (summary.innerHTML !== newSummary) {
-        summary.innerHTML = newSummary;
+    renderSteps(f);
+    hero.classList.toggle('is-empty', !h);
+    document.getElementById('results-empty').hidden = !!h;
+    visual.hidden = !h;
+
+    // Screen readers get one short sentence, only when it actually changes
+    const sentence = h ? `${h.kicker} ${formatMoney(h.amount)}. ${h.method}.` : (lastSentence ? 'Estimate cleared.' : '');
+    if (sentence !== lastSentence) {
+        document.getElementById('results-summary').textContent = sentence;
+        const amountChanged = h && !lastSentence.includes(formatMoney(h.amount));
+        lastSentence = sentence;
+        if (amountChanged) {
+            // Brief highlight so sighted users notice the update
+            hero.classList.remove('is-updated');
+            void hero.offsetWidth;
+            hero.classList.add('is-updated');
+        }
     }
-    summary.classList.toggle('is-empty', !html);
 
-    detail.innerHTML = html
+    if (h) {
+        document.getElementById('results-kicker').textContent = h.kicker;
+        document.getElementById('results-method').textContent = h.method;
+        animateAmount(document.getElementById('results-amount'), h.amount);
+        renderBars(result);
+    } else {
+        shownAmount = 0;
+    }
+
+    document.getElementById('results-detail').innerHTML = h
         ? `<div class="method-grid">${parityCardHtml(f, result)}${hourlyCardHtml(f, result)}</div>`
         : '';
 
-    if (html) {
-        const best = result.winner === 'hourly' ? result.hourly : result.parity;
+    if (h) {
         const label = result.winner === 'tie' ? 'Parity = hourly pay'
             : result.winner === 'parity' ? 'Parity pay' : 'Hourly pay';
-        currentBar = { label, amount: formatMoney(best.amount) };
+        currentBar = { label, amount: formatMoney(h.amount) };
     } else {
         currentBar = null;
     }
@@ -301,7 +384,7 @@ document.addEventListener('focusin', e => {
 new IntersectionObserver(entries => {
     resultsInView = entries[0].isIntersecting;
     updateResultsBar();
-}, { rootMargin: '0px 0px -100px 0px', threshold: 0.6 }).observe(document.getElementById('results-summary'));
+}, { rootMargin: '0px 0px -100px 0px', threshold: 0.6 }).observe(document.getElementById('results-hero'));
 
 narrowScreen.addEventListener('change', updateResultsBar);
 
@@ -312,17 +395,55 @@ resultsBar.addEventListener('click', () => {
 
 // ========== FORM EVENTS ==========
 
-['dept', 'hours', 'status', 'lecture', 'lab', 'final'].forEach(id => {
-    document.getElementById(id).addEventListener('change', update);
+document.getElementById('dept').addEventListener('change', update);
+document.querySelectorAll('input[name="status"]').forEach(radio => radio.addEventListener('change', update));
+
+// Number fields: recalculate while typing; tidy the value when the field is left
+NUMBER_FIELDS.forEach(id => {
+    const input = document.getElementById(id);
+    input.addEventListener('input', () => { update(); syncStepperButtons(id); });
+    input.addEventListener('change', () => {
+        input.value = fieldValue(id);
+        update();
+        syncStepperButtons(id);
+    });
+});
+
+// − / + buttons. aria-disabled (not disabled) at the limits so keyboard focus isn't lost.
+function syncStepperButtons(id) {
+    const input = document.getElementById(id);
+    const v = fieldValue(id);
+    document.querySelectorAll(`.stepper-btn[data-target="${id}"]`).forEach(btn => {
+        const atLimit = btn.dataset.delta === '-1' ? v <= parseInt(input.min, 10) : v >= parseInt(input.max, 10);
+        btn.setAttribute('aria-disabled', atLimit ? 'true' : 'false');
+    });
+}
+
+document.querySelectorAll('.stepper-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+        const id = btn.dataset.target;
+        const input = document.getElementById(id);
+        if (btn.getAttribute('aria-disabled') === 'true') {
+            input.value = fieldValue(id); // e.g. a blank field shows 0
+            return;
+        }
+        input.value = fieldValue(id) + parseInt(btn.dataset.delta, 10);
+        input.value = fieldValue(id); // clamp
+        syncStepperButtons(id);
+        update();
+        // Tell screen-reader users the new value (the button itself has no value)
+        const label = document.querySelector(`label[for="${id}"]`).textContent.trim();
+        document.getElementById('stepper-status').textContent = `${label}: ${input.value}`;
+    });
 });
 
 document.getElementById('resetBtn').addEventListener('click', () => {
     document.getElementById('dept').value = '-';
-    document.getElementById('hours').value = '0';
-    document.getElementById('status').value = '-';
-    document.getElementById('lecture').value = '0';
-    document.getElementById('lab').value = '0';
-    document.getElementById('final').value = '0';
+    NUMBER_FIELDS.forEach(id => {
+        document.getElementById(id).value = '0';
+        syncStepperButtons(id);
+    });
+    document.querySelectorAll('input[name="status"]').forEach(radio => { radio.checked = false; });
     update();
 
     document.getElementById('calculator-form').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
@@ -330,8 +451,12 @@ document.getElementById('resetBtn').addEventListener('click', () => {
 });
 
 // Browsers can restore earlier selections on back/forward; show their result
-update();
-window.addEventListener('pageshow', update);
+function refreshAll() {
+    NUMBER_FIELDS.forEach(syncStepperButtons);
+    update();
+}
+refreshAll();
+window.addEventListener('pageshow', refreshAll);
 
 // ========== SCROLL TO TOP ==========
 
