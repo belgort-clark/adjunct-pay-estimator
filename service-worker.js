@@ -12,7 +12,7 @@
  * in pay.html. That's what tells browsers to throw away the old offline copy.
  * (The full release checklist is at the top of js/script.js.)
  */
-const CACHE_NAME = 'clark-pay-estimator-v3.3';
+const CACHE_NAME = 'clark-pay-estimator-v3.4';
 
 // Saved up front on the first visit, so the app works offline even before
 // someone has used every part of it. If you add a new file that the page
@@ -24,8 +24,9 @@ const urlsToCache = [
     './icons/icon16.png',
     './icons/icon48.png',
     './icons/icon128.png',
-    'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
-    'https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400;1,700&display=swap'
+    './fonts/atkinson-hyperlegible-400.woff2',
+    './fonts/atkinson-hyperlegible-700.woff2',
+    'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css'
 ];
 
 // Install: save the files above. { cache: 'reload' } skips the browser's own
@@ -58,7 +59,7 @@ self.addEventListener('fetch', event => {
         fetch(request)
             .then(response => {
                 // Save a copy of good responses. "Opaque" responses come from
-                // other sites (Google Fonts, the Bootstrap CDN); we can't read
+                // other sites (such as the Bootstrap CDN); we can't read
                 // their status, but they're still worth keeping for offline use.
                 if (response.ok || response.type === 'opaque') {
                     const responseClone = response.clone();
@@ -69,7 +70,7 @@ self.addEventListener('fetch', event => {
             .catch(() =>
                 // Offline. Look for an exact match first. For our own files,
                 // also ignore the ?version=X.Y part of the address, so the
-                // saved js/script.js can stand in for js/script.js?version=3.3.
+                // saved js/script.js can stand in for js/script.js?version=3.4.
                 caches.match(request).then(cached =>
                     cached || (url.origin === self.location.origin
                         ? caches.match(request, { ignoreSearch: true })

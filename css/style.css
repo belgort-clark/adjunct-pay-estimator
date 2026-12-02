@@ -1,5 +1,50 @@
 /* style.css — Clark College Adjunct Pay Estimator */
 
+/* ========== FONT ==========
+   Atkinson Hyperlegible (Braille Institute, SIL Open Font License; see
+   fonts/OFL.txt), served from our own fonts/ folder rather than Google Fonts,
+   and preloaded in pay.html so it's ready before the page first paints.
+   Only the Latin character set at regular and bold is included; nothing on
+   the page uses italics. */
+@font-face {
+    font-family: 'Atkinson Hyperlegible';
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-400.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Atkinson Hyperlegible';
+    font-style: normal;
+    font-weight: 700;
+    font-display: swap;
+    src: url('../fonts/atkinson-hyperlegible-700.woff2') format('woff2');
+}
+
+/* Stand-in shown for the split second before the font arrives on a slow
+   connection: Arial resized to take up the same space as Atkinson, so
+   text doesn't jump or rewrap when the real font swaps in. */
+@font-face {
+    font-family: 'Atkinson Fallback';
+    font-weight: 400;
+    src: local('Arial'), local('ArialMT');
+    size-adjust: 97.8%;
+    ascent-override: 97%;
+    descent-override: 30%;
+    line-gap-override: 0%;
+}
+
+@font-face {
+    font-family: 'Atkinson Fallback';
+    font-weight: 700;
+    src: local('Arial Bold'), local('Arial-BoldMT');
+    size-adjust: 99.7%;
+    ascent-override: 95%;
+    descent-override: 29%;
+    line-gap-override: 0%;
+}
+
 /* ========== DESIGN TOKENS ========== */
 :root {
     /* Brand */
@@ -37,7 +82,7 @@ html {
 }
 
 body {
-    font-family: 'Atkinson Hyperlegible', sans-serif;
+    font-family: 'Atkinson Hyperlegible', 'Atkinson Fallback', sans-serif;
     margin: 0;
     background: var(--page-bg);
     color: var(--ink);
@@ -935,17 +980,9 @@ footer .btn-outline-secondary:hover {
     }
 }
 
-/* ========== ENTRANCE + FEEDBACK ANIMATIONS ========== */
-.info-card,
-.calculator {
-    animation: fadeInUp 0.5s ease-out both;
-}
-
-.calculator {
-    animation-delay: 0.08s;
-}
-
-/* Keyframe Animations */
+/* ========== KEYFRAME ANIMATIONS ========== */
+/* The cards deliberately have no entrance animation: they overlap the bottom
+   of the navy hero, and sliding them in exposed the hero's edge on load. */
 @keyframes fadeIn {
     from {
         opacity: 0;
