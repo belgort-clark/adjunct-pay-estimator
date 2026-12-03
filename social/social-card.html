@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<!--
+  Source for social-card.png, the preview image shown when someone shares a
+  link to the app (Facebook, LinkedIn, Slack, Teams, iMessage, etc.).
+
+  It isn't part of the app itself. To regenerate the image after changing it
+  (for example, new contract years or example amounts), open this file in
+  Chrome at exactly 1200 × 630 and screenshot it, or run a headless Chrome
+  screenshot of this page at that size. Save the result as social-card.png
+  in this folder.
+
+  The example amounts match what the app shows for an adjunct in a 15-hour
+  department teaching 5 contact hours (3 lecture, 2 lab, 1 final).
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Social card: Adjunct Pay Estimator</title>
+<style>
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 400; src: url('../fonts/atkinson-hyperlegible-400.woff2') format('woff2'); }
+@font-face { font-family: 'Atkinson Hyperlegible'; font-weight: 700; src: url('../fonts/atkinson-hyperlegible-700.woff2') format('woff2'); }
+
+* { box-sizing: border-box; margin: 0; }
+
+html, body { width: 1200px; height: 630px; overflow: hidden; }
+
+body {
+    font-family: 'Atkinson Hyperlegible', Arial, sans-serif;
+    color: #fff;
+    background:
+        radial-gradient(700px 420px at 92% -12%, rgba(16, 185, 129, 0.24), transparent 70%),
+        radial-gradient(640px 380px at -6% 112%, rgba(14, 165, 233, 0.20), transparent 70%),
+        linear-gradient(135deg, #002855 0%, #003d7a 100%);
+    display: flex;
+    flex-direction: column;
+    padding: 72px 80px 56px;
+}
+
+.main { display: flex; gap: 56px; align-items: center; flex: 1; }
+
+.text { flex: 1; }
+
+.eyebrow {
+    color: #6ee7b7;
+    font-size: 23px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+h1 {
+    margin: 18px 0 22px;
+    font-size: 78px;
+    line-height: 1.02;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+}
+
+.sub {
+    font-size: 30px;
+    line-height: 1.4;
+    color: #e2e8f0;
+    max-width: 560px;
+}
+
+/* Example result, styled like the app's results */
+.card {
+    width: 420px;
+    flex: none;
+    background: #fff;
+    color: #1e293b;
+    border-radius: 22px;
+    padding: 34px 36px 30px;
+    box-shadow: 0 30px 60px rgba(0, 10, 30, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.4);
+}
+
+.kicker { font-size: 20px; color: #475569; font-weight: 700; }
+
+.amount {
+    font-size: 64px;
+    font-weight: 700;
+    color: #002855;
+    line-height: 1.05;
+    margin: 6px 0 8px;
+    font-variant-numeric: tabular-nums;
+}
+
+.method {
+    display: inline-block;
+    font-size: 18px;
+    font-weight: 700;
+    color: #047857;
+    background: #ecfdf5;
+    border-radius: 999px;
+    padding: 6px 14px;
+}
+
+.bars { margin-top: 26px; display: grid; gap: 14px; }
+
+.bar-row { display: grid; grid-template-columns: 74px 1fr 84px; align-items: center; gap: 12px; font-size: 18px; }
+
+.bar-label { font-weight: 700; color: #475569; }
+
+.track { height: 14px; background: #e2e8f0; border-radius: 999px; overflow: hidden; }
+
+.fill { height: 100%; border-radius: 999px; background: #94a3b8; }
+
+.win .fill { background: #047857; }
+
+.bar-value { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.win .bar-value { color: #047857; }
+
+.example { margin-top: 20px; font-size: 16px; color: #64748b; }
+
+.footer {
+    display: flex;
+    gap: 34px;
+    margin-top: 40px;
+    padding-top: 26px;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    font-size: 22px;
+    font-weight: 700;
+    color: #e2e8f0;
+}
+
+.footer span { display: flex; align-items: center; gap: 10px; }
+
+.footer svg { flex: none; }
+</style>
+</head>
+<body>
+    <div class="main">
+        <div class="text">
+            <p class="eyebrow">Clark College · Part-Time Faculty</p>
+            <h1>Adjunct Pay<br>Estimator</h1>
+            <p class="sub">See your quarterly pay under parity pay and hourly pay.<br>You’re paid the higher of the two.</p>
+        </div>
+
+        <div class="card">
+            <p class="kicker">You’ll be paid</p>
+            <p class="amount">$6,622.00</p>
+            <p class="method">Parity pay is higher</p>
+            <div class="bars">
+                <div class="bar-row win">
+                    <span class="bar-label">Parity</span>
+                    <span class="track"><span class="fill" style="display:block;width:100%"></span></span>
+                    <span class="bar-value">$6,622</span>
+                </div>
+                <div class="bar-row">
+                    <span class="bar-label">Hourly</span>
+                    <span class="track"><span class="fill" style="display:block;width:63.3%"></span></span>
+                    <span class="bar-value">$4,190</span>
+                </div>
+            </div>
+            <p class="example">Example: 5 of 15 contact hours</p>
+        </div>
+    </div>
+
+    <div class="footer">
+        <span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>2025–2027 rates</span>
+        <span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Works offline</span>
+        <span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Install it like an app</span>
+    </div>
+</body>
+</html>
