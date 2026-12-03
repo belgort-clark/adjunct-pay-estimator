@@ -124,9 +124,16 @@ h1 {
     color: #e2e8f0;
 }
 
-.footer span { display: flex; align-items: center; gap: 10px; }
+.footer span { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
 
 .footer svg { flex: none; }
+
+.footer .url {
+    margin-left: auto;
+    color: #6ee7b7;
+    font-size: 20px;
+    letter-spacing: 0.01em;
+}
 </style>
 </head>
 <body>
@@ -160,7 +167,7 @@ h1 {
     <div class="footer">
         <span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>2025–2027 rates</span>
         <span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Works offline</span>
-        <span><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6ee7b7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Install it like an app</span>
+        <span class="url">belgort-clark.github.io/adjunct-pay-estimator</span>
     </div>
 </body>
 </html>

@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<!--
+  The app lives in pay.html. This page only exists so the site's bare address
+  (https://belgort-clark.github.io/adjunct-pay-estimator/) opens the app instead of a 404. It forwards
+  straight to pay.html, keeping anything after the address (?... or #...).
+-->
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adjunct Pay Estimator: Clark College</title>
+    <link rel="canonical" href="https://belgort-clark.github.io/adjunct-pay-estimator/pay.html">
+    <meta http-equiv="refresh" content="0; url=pay.html">
+    <script>
+        location.replace('pay.html' + location.search + location.hash);
+    </script>
+
+    <!-- Same link-preview tags as pay.html, in case someone shares this address -->
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Clark College Adjunct Pay Estimator">
+    <meta property="og:url" content="https://belgort-clark.github.io/adjunct-pay-estimator/pay.html">
+    <meta property="og:title" content="Adjunct Pay Estimator">
+    <meta property="og:description"
+        content="See your quarterly pay under parity pay and hourly pay with the 2025&ndash;2027 rates. You&rsquo;re paid the higher of the two.">
+    <meta property="og:image" content="https://belgort-clark.github.io/adjunct-pay-estimator/social/social-card.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt"
+        content="Adjunct Pay Estimator for Clark College part-time faculty. Example result: you&rsquo;ll be paid $6,622.00, because parity pay ($6,622) is higher than hourly pay ($4,190) for 5 of 15 contact hours. 2025&ndash;2027 rates, works offline. belgort-clark.github.io/adjunct-pay-estimator">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 3rem 1.5rem;
+            background: #002855;
+            color: #fff;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        a {
+            color: #fff;
+            font-weight: 700;
+            text-underline-offset: 3px;
+        }
+
+        a:focus-visible {
+            outline: 3px solid #6ee7b7;
+            outline-offset: 3px;
+        }
+    </style>
+</head>
+
+<body>
+    <main>
+        <h1>Adjunct Pay Estimator</h1>
+        <p>Opening the estimator&hellip; If nothing happens,
+            <a href="pay.html">go to the Adjunct Pay Estimator</a>.</p>
+    </main>
+</body>
+
+</html>
