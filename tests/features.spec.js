@@ -80,3 +80,14 @@ test('Install as App dialog hides everything behind it, including More tools', a
         expect(await page.locator(selector).evaluate(el => el.inert), `${selector} is inert`).toBe(true);
     }
 });
+
+test('More tools screenshots load and have alt text', async ({ page }) => {
+    await page.goto('/pay.html');
+    const shots = page.locator('.tool-shot');
+    expect(await shots.count()).toBe(await page.locator('li.tool').count());
+    for (const shot of await shots.all()) {
+        await shot.scrollIntoViewIfNeeded();
+        await expect(shot).toHaveAttribute('alt', /^.{20,}$/);
+        await expect.poll(() => shot.evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(0);
+    }
+});

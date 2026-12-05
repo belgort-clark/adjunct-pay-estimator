@@ -16,6 +16,7 @@ const types = {
     '.ico': 'image/x-icon',
     '.svg': 'image/svg+xml',
     '.woff2': 'font/woff2',
+    '.webp': 'image/webp',
     '.md': 'text/plain; charset=utf-8'
 };
 

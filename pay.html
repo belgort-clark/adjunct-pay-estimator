@@ -65,7 +65,7 @@
         rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous">
-    <link rel="stylesheet" href="css/style.css?version=3.13">
+    <link rel="stylesheet" href="css/style.css?version=3.14">
     <title>Clark College Adjunct Pay Estimator</title>
 </head>
 
@@ -549,7 +549,9 @@
     </main>
 
     <!-- Promotes my other free Clark College tools. To add or change one,
-         copy a <li class="tool">. The hidden text in each link names the
+         copy a <li class="tool">. Screenshots are in images/tools/ (960 x 720
+         WebP: each extension's pop-up, captured at 2x so it stays sharp) and are listed in service-worker.js so
+         they show offline. The hidden text in each link names the
          extension, so screen readers hear "Clark College Events for Firefox"
          rather than just "Firefox". The full list is at
          https://bruceelgort.com/tools-i-developed/ -->
@@ -578,6 +580,9 @@
             </div>
             <ul class="tools-list">
                 <li class="tool">
+                    <img class="tool-shot" src="images/tools/events.webp"
+                        width="960" height="720" loading="lazy" decoding="async"
+                        alt="The Clark College Events extension, listing today&rsquo;s events at Clark College">
                     <p class="tool-audience">For students, faculty &amp; staff
                     </p>
                     <h3 class="tool-name">Clark College Events</h3>
@@ -599,6 +604,9 @@
                     </p>
                 </li>
                 <li class="tool">
+                    <img class="tool-shot" src="images/tools/news.webp"
+                        width="960" height="720" loading="lazy" decoding="async"
+                        alt="The Clark 24/7 News extension, showing the latest Clark College news story">
                     <p class="tool-audience">For students, faculty &amp; staff
                     </p>
                     <h3 class="tool-name">Clark College News</h3>
@@ -616,6 +624,9 @@
                     </p>
                 </li>
                 <li class="tool">
+                    <img class="tool-shot" src="images/tools/success.webp"
+                        width="960" height="720" loading="lazy" decoding="async"
+                        alt="The Student Success Resources extension, with buttons for popular links, learning tools and paying for college">
                     <p class="tool-audience">For students, faculty &amp; staff
                     </p>
                     <h3 class="tool-name">Student Success Resources</h3>
@@ -638,6 +649,9 @@
                     </p>
                 </li>
                 <li class="tool">
+                    <img class="tool-shot" src="images/tools/web.webp"
+                        width="960" height="720" loading="lazy" decoding="async"
+                        alt="The Web Development Program Student Resources extension, with buttons for accessibility, AI development tools, validation and more">
                     <p class="tool-audience">For students, faculty &amp; staff
                     </p>
                     <h3 class="tool-name">Web Development Program Resources</h3>
@@ -670,7 +684,7 @@
             College Computer
             Technology
             Department<br>
-            <br>Version 3.13 - December 4, 2026
+            <br>Version 3.14 - December 4, 2026
             <br>
             <span class="footer-actions">
                 <button id="installHelp"
@@ -845,7 +859,7 @@
         </div>
     </div>
 
-    <script src="js/script.js?version=3.13"></script>
+    <script src="js/script.js?version=3.14"></script>
 
     <!-- Service Worker Registration for PWA -->
     <script>
