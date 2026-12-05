@@ -34,3 +34,24 @@ test('every file the service worker saves for offline use exists', () => {
         expect(fs.existsSync(path.join(root, file)), `${file} (listed in urlsToCache)`).toBe(true);
     }
 });
+
+// The install manifest and the page point at icons by size. Checks each file
+// exists and really is that size (a PNG stores its width and height at bytes
+// 16–23), and that Android gets a maskable icon.
+test('every icon exists at the size it says', () => {
+    const pngSize = file => {
+        const data = fs.readFileSync(path.join(root, file));
+        return `${data.readUInt32BE(16)}x${data.readUInt32BE(20)}`;
+    };
+    const manifest = JSON.parse(read('manifest-pwa.json'));
+    for (const icon of manifest.icons) {
+        expect(fs.existsSync(path.join(root, icon.src)), `${icon.src} (in manifest-pwa.json)`).toBe(true);
+        expect(pngSize(icon.src), icon.src).toBe(icon.sizes);
+    }
+    expect(manifest.icons.some(i => i.purpose === 'maskable' && i.sizes === '512x512'), 'a 512px maskable icon').toBe(true);
+    const pay = read('pay.html');
+    for (const [, sizes, href] of pay.matchAll(/<link rel="(?:icon|apple-touch-icon)" (?:type="image\/png" )?sizes="(\d+x\d+)"\s+href="([^"]+)"/g)) {
+        expect(pngSize(href), `${href} (in pay.html)`).toBe(sizes);
+    }
+    expect([...pay.matchAll(/rel="apple-touch-icon"/g)].length, 'an apple-touch-icon in pay.html').toBe(1);
+});

@@ -12,7 +12,7 @@
  * in pay.html. That's what tells browsers to throw away the old offline copy.
  * (The full release checklist is at the top of js/script.js.)
  */
-const CACHE_NAME = 'clark-pay-estimator-v3.20';
+const CACHE_NAME = 'clark-pay-estimator-v3.21';
 
 // Saved up front on the first visit, so the app works offline even before
 // someone has used every part of it. If you add a new file that the page
@@ -21,9 +21,12 @@ const urlsToCache = [
     './pay.html',
     './css/style.css',
     './js/script.js',
+    './favicon.ico',
     './icons/icon16.png',
+    './icons/icon32.png',
     './icons/icon48.png',
     './icons/icon128.png',
+    './icons/apple-touch-icon.png',
     './fonts/atkinson-hyperlegible-400.woff2',
     './fonts/atkinson-hyperlegible-700.woff2',
     './images/tools/events.webp',
@@ -74,7 +77,7 @@ self.addEventListener('fetch', event => {
             .catch(() =>
                 // Offline. Look for an exact match first. For our own files,
                 // also ignore the ?version=X.Y part of the address, so the
-                // saved js/script.js can stand in for js/script.js?version=3.20.
+                // saved js/script.js can stand in for js/script.js?version=3.21.
                 caches.match(request).then(cached =>
                     cached || (url.origin === self.location.origin
                         ? caches.match(request, { ignoreSearch: true })

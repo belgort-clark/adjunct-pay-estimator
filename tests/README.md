@@ -15,7 +15,7 @@ on your own computer too.
 | `insights.spec.js` | The "How your pay grows" chart and its table, "What one more would add" (including when one more would switch which method pays more), the shareable link (address bar, opening a link, Copy link and its fallback, the share menu on phones), the remembered department (saved on the device, a link's department wins, Reset forgets it), the "What's this?" definitions and the glossary, including that every Step A and full-load amount on the page matches `qtr_pay`. |
 | `theme.spec.js` | Light / dark mode: follows the device, the switch works from the keyboard and is remembered, switching back to the device's mode goes back to following it, and printing in dark mode is still black on white. |
 | `offline.spec.js` | The app still loads and calculates after the network is cut. |
-| `release.spec.js` | The version number matches in all four places, and every file the service worker saves for offline use exists. |
+| `release.spec.js` | The version number matches in all four places, every file the service worker saves for offline use exists, and every icon exists at the size the manifest and page say. |
 
 Passing tests don't replace a quick check with a keyboard and a screen reader
 after a visible change, but a failing test always means something to fix.

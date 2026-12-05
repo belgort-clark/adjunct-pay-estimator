@@ -74,7 +74,7 @@ is used for its CSS only. The site is hosted on GitHub Pages straight from the
 | `css/style.css` | All the styling. |
 | `service-worker.js` | Offline support. |
 | `index.html` | Forwards the bare address to `pay.html`. |
-| `manifest-pwa.json`, `icons/` | What makes it installable. `create_icons.py` generates the icons. |
+| `manifest-pwa.json`, `icons/` | What makes it installable. `node icons/make-icons.cjs` makes every icon size, plus `favicon.ico`, from one design. |
 | `fonts/` | Atkinson Hyperlegible, self-hosted (SIL Open Font License, see `fonts/OFL.txt`). |
 | `social/` | The preview image shown when the link is shared, and the page it was made from. |
 | `tests/` | Automated tests (see below). |
@@ -120,7 +120,7 @@ Then run the tests. One of them fails if the four don't match.
 
 ## Tests
 
-68 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode
+69 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode
 (with axe), working offline, and the release checklist above. They run on
 GitHub after every push; the badge at the top shows the latest result. To run them yourself (needs Node.js
 and Google Chrome):
