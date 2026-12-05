@@ -65,7 +65,21 @@
         rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous">
-    <link rel="stylesheet" href="css/style.css?version=3.17">
+    <link rel="stylesheet" href="css/style.css?version=3.18">
+    <!-- Light or dark mode, chosen before anything is drawn so the page never
+         flashes the wrong colors: the person's saved choice, or else their
+         device setting. The switch itself is in js/script.js. -->
+    <script>
+        (function () {
+            var theme = null;
+            try { theme = localStorage.getItem('theme'); } catch (e) { }
+            if (theme !== 'light' && theme !== 'dark') {
+                theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+            }
+            document.documentElement.setAttribute('data-theme', theme);
+            document.documentElement.setAttribute('data-bs-theme', theme);
+        })();
+    </script>
     <title>Clark College Adjunct Pay Estimator</title>
 </head>
 
@@ -73,6 +87,22 @@
     <!-- Hero -->
     <header class="hero">
         <div class="container">
+            <div class="theme-bar">
+                <button type="button" class="theme-switch" id="themeSwitch"
+                    role="switch" aria-checked="false">
+                    <svg aria-hidden="true" focusable="false" width="16"
+                        height="16" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path
+                            d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z">
+                        </path>
+                    </svg>
+                    Dark mode
+                    <span class="theme-switch-track" aria-hidden="true"><span
+                            class="theme-switch-knob"></span></span>
+                </button>
+            </div>
             <div class="hero-text">
                 <p class="hero-eyebrow"><span class="text-nowrap">Clark
                         College</span>
@@ -115,18 +145,21 @@
                     The <strong>higher of the two</strong> is how much
                     you'll be compensated.
                 </p>
+                <p>New to terms like parity, Step A or FTE? <a
+                        href="#glossary-title">See what they mean</a>.</p>
             </div>
             <details class="define">
                 <summary>How is parity pay worked out?</summary>
                 <div class="define-body">
                     <p><strong>Step A</strong> is the first step of the
                         full-time faculty salary schedule: <span
-                            id="step-a-annual">$82,775</span> a year for
+                            id="step-a-annual" data-step-a>$82,775</span> a year
+                        for
                         2025&ndash;2027. Parity pay is 72% of that, shared out
                         by how much of a full load you teach.</p>
                     <p>A full load for one quarter is worth $82,775 &divide; 3
-                        quarters &times; 72% = <span
-                            id="step-a-quarter">$19,866</span>. Teaching 10
+                        quarters &times; 72% = <span id="step-a-quarter"
+                            data-qtr-pay>$19,866</span>. Teaching 10
                         contact hours in a department with a full load of 15
                         pays 10/15 of that: $13,244.</p>
                     <p>Only part-time faculty who don&rsquo;t hold another job
@@ -547,10 +580,11 @@
                                 <p><strong>Lecture</strong> is a traditional
                                     lecture class. <strong>Lab</strong> is a lab
                                     where you have full responsibility for
-                                    grades, course content and organization. If
-                                    you&rsquo;re not sure how a class counts,
-                                    your department or division chair can tell
-                                    you.</p>
+                                    grades, course content and organization.
+                                    Some classes are part lecture and part lab;
+                                    the Office of Instruction&rsquo;s Master
+                                    Course File sets how much of each class
+                                    counts as which.</p>
                             </div>
 
                         </details>
@@ -699,6 +733,102 @@
                 </section>
             </div>
         </div>
+        <!-- Every term the app (and the contract) uses, in plain language.
+             The short "What's this?" notes in the form say the same things.
+             The dollar amounts marked data-step-a / data-qtr-pay are checked
+             against qtr_pay by a test, so update them each contract. -->
+        <section class="surface glossary" aria-labelledby="glossary-title">
+            <h2 class="section-title" id="glossary-title">What the terms mean
+            </h2>
+            <!-- No link to the contract here: the estimate note just before
+                 this already links it, and two links in a row to the same
+                 place is a WAVE "Redundant link" alert. -->
+            <p class="glossary-intro">The faculty contract has its own
+                vocabulary. Here it is in plain language. The contract itself,
+                linked under your estimate, has the official wording.</p>
+            <div class="glossary-groups">
+                <div class="glossary-group">
+                    <h3 class="subsection-title">Your status</h3>
+                    <dl>
+                        <dt>Adjunct</dt>
+                        <dd>A part-time faculty member who isn&rsquo;t on the
+                            tenure track, teaching up to a full load averaged
+                            over the year.</dd>
+                        <dt>Affiliate</dt>
+                        <dd>An adjunct who has taught at least 9 quarters at
+                            Clark. Summer quarters count. Affiliates are paid a
+                            higher hourly rate than adjuncts.</dd>
+                        <dt>Associate</dt>
+                        <dd>An affiliate with an associate contract, which
+                            offers at least half of a full load for two years.
+                            Associates are paid the highest hourly rate.</dd>
+                        <dt>Moonlight</dt>
+                        <dd>Teaching outside a full-time load: by full-time
+                            faculty beyond their teaching load, or by other
+                            full-time College employees beyond their workload.
+                            Full-time faculty are paid the affiliate rate for
+                            it.</dd>
+                    </dl>
+                </div>
+                <div class="glossary-group">
+                    <h3 class="subsection-title">Your teaching load</h3>
+                    <dl>
+                        <dt>Contact hours</dt>
+                        <dd>The hours a week you teach: your lecture hours plus
+                            your lab hours.</dd>
+                        <dt>Full load</dt>
+                        <dd>The number of contact hours a week that counts as a
+                            full-time teaching load in your department.
+                            It&rsquo;s 15 in most departments, and each
+                            department&rsquo;s is set in Article VI.F of the
+                            contract.</dd>
+                        <dt>FTE (full-time equivalent)</dt>
+                        <dd>How much of a full load you teach. Teaching 10
+                            contact hours in a department with a full load of 15
+                            is 10/15, or about 0.67 FTE.</dd>
+                        <dt>Lecture</dt>
+                        <dd>A traditional lecture class.</dd>
+                        <dt>Lab</dt>
+                        <dd>A lab where you have full responsibility for grades,
+                            course content and organization. For classes that
+                            are part of each, the Office of Instruction&rsquo;s
+                            Master Course File sets the split.</dd>
+                        <dt>Quarter</dt>
+                        <dd>Clark&rsquo;s terms: fall, winter, spring and
+                            summer. This app estimates your pay for one quarter,
+                            counting 10 weeks of classes.</dd>
+                    </dl>
+                </div>
+                <div class="glossary-group">
+                    <h3 class="subsection-title">How you&rsquo;re paid</h3>
+                    <dl>
+                        <dt>Step A</dt>
+                        <dd>The first step of the full-time faculty salary
+                            schedule: <span data-step-a>$82,775</span> a year
+                            for 2025&ndash;2027.</dd>
+                        <dt>Parity pay</dt>
+                        <dd>Pay based on Step A: 72% of it, shared out by your
+                            FTE. A full load is worth <span
+                                data-qtr-pay>$19,866</span> a quarter. Only
+                            part-time faculty who don&rsquo;t hold another job
+                            at the College can get parity pay.</dd>
+                        <dt>Hourly pay</dt>
+                        <dd>Pay by the hour: lecture and lab hours at your
+                            status&rsquo;s rates for 10 weeks, plus final exams.
+                            You&rsquo;re paid whichever is higher, parity or
+                            hourly.</dd>
+                        <dt>Final exam rate</dt>
+                        <dd>A flat amount for each final exam you give, added to
+                            your hourly pay.</dd>
+                        <dt>Other Assignment rate</dt>
+                        <dd>An hourly rate for paid work that isn&rsquo;t
+                            teaching, such as approved department or committee
+                            meetings. It doesn&rsquo;t count toward your
+                            teaching load.</dd>
+                    </dl>
+                </div>
+            </div>
+        </section>
     </main>
 
     <!-- Promotes my other free Clark College tools. To add or change one,
@@ -846,7 +976,7 @@
             College Computer
             Technology
             Department<br>
-            <br>Version 3.17 - December 4, 2026
+            <br>Version 3.18 - December 4, 2026
             <br>
             <span class="footer-actions">
                 <button id="installHelp"
@@ -1008,7 +1138,7 @@
                             Adjunct Pay Estimator"</small></p>
                 </div>
 
-                <div class="mt-4 p-3 bg-light rounded">
+                <div class="mt-4 p-3 rounded install-benefits">
                     <h5><span aria-hidden="true">✨</span> Benefits</h5>
                     <ul class="mb-0">
                         <li>Works offline after first visit</li>
@@ -1021,7 +1151,7 @@
         </div>
     </div>
 
-    <script src="js/script.js?version=3.17"></script>
+    <script src="js/script.js?version=3.18"></script>
 
     <!-- Service Worker Registration for PWA -->
     <script>

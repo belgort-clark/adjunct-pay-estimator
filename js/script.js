@@ -47,7 +47,7 @@
  * LAYOUT OF THIS FILE
  *   Pay data → helpers → calculation → rendering (including "How your pay
  *   grows" and "What one more would add") → phone results bar →
- *   shareable link → form events → scroll-to-top button →
+ *   shareable link → light / dark mode → form events → scroll-to-top button →
  *   "Install as App" dialog →
  *   "Report a Bug" button → print / save as PDF → save as Word document
  *
@@ -927,6 +927,57 @@ document.getElementById('copyLinkBtn').addEventListener('click', async () => {
     // message again on a second press.
     shareStatus.textContent = '';
     setTimeout(() => { shareStatus.textContent = message; }, 100);
+});
+
+// ========== LIGHT / DARK MODE ==========
+// The inline script in pay.html's <head> has already picked the theme (so
+// the page doesn't flash). By default the page matches the device's light or
+// dark setting, even if that changes while the page is open (for example,
+// automatic dark mode at sunset). The "Dark mode" switch in the hero
+// overrides it: the choice is saved in localStorage so it sticks on the next
+// visit. Switching back to whatever the device uses clears the saved choice,
+// so the page goes back to following the device. The colors themselves are
+// in "LIGHT / DARK MODE" in style.css.
+const themeSwitch = document.getElementById('themeSwitch');
+const deviceDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+function savedTheme() {
+    try {
+        const theme = localStorage.getItem('theme');
+        return theme === 'light' || theme === 'dark' ? theme : null;
+    } catch (e) {
+        return null; // storage blocked (some private-browsing modes)
+    }
+}
+
+function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    // Bootstrap's own dark styles (the arrow on the department list, etc.)
+    document.documentElement.setAttribute('data-bs-theme', theme);
+    themeSwitch.setAttribute('aria-checked', theme === 'dark' ? 'true' : 'false');
+}
+
+applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light');
+
+themeSwitch.addEventListener('click', () => {
+    const theme = themeSwitch.getAttribute('aria-checked') === 'true' ? 'light' : 'dark';
+    const deviceTheme = deviceDark.matches ? 'dark' : 'light';
+    try {
+        if (theme === deviceTheme) {
+            localStorage.removeItem('theme'); // back to matching the device
+        } else {
+            localStorage.setItem('theme', theme);
+        }
+    } catch (e) {
+        // Can't save; it still switches for this visit
+    }
+    applyTheme(theme);
+});
+
+deviceDark.addEventListener('change', e => {
+    if (!savedTheme()) {
+        applyTheme(e.matches ? 'dark' : 'light');
+    }
 });
 
 // ========== FORM EVENTS ==========

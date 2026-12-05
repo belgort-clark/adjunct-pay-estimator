@@ -75,6 +75,25 @@
     --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
     --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.15);
 
+    /* Roles. Light and dark mode use the same names with different colors
+       (the dark ones are in "LIGHT / DARK MODE" below). Use these, not
+       --navy for text or #fff for backgrounds, or dark mode will break. */
+    /* cards, boxes and controls */
+    --surface: #fff;
+    /* headings, amounts and links */
+    --heading: var(--navy);
+    /* smaller accents: "What's this?" links, chart lines */
+    --accent: var(--navy-2);
+    /* selected / hover backgrounds, and the text on them */
+    --fill: var(--navy);
+    --on-fill: #fff;
+    /* green backgrounds (badges, finished steps), and the text on them */
+    --green-fill: var(--green);
+    --on-green: #fff;
+    /* a − or + button that can't go further, and one being pressed */
+    --disabled: #94a3b8;
+    --pressed: #cbd5e1;
+
     /* Legacy names still used by older rules */
     --clark-navy: var(--navy);
     --green-text: var(--green);
@@ -163,6 +182,117 @@ a:focus-visible {
     }
 }
 
+/* ========== LIGHT / DARK MODE ==========
+   The little inline script in the <head> of pay.html sets data-theme on
+   <html> to "light" or "dark" before the page draws: the person's saved
+   choice, or else their device setting. js/script.js runs the switch.
+   Dark mode only swaps the color roles defined in :root; the navy hero, the
+   navy results box and the rates-table header stay navy in both.
+   Only on screen: printouts are always black on white. Every pair here
+   meets WCAG AA (body text 7:1 or better, borders and focus rings 3:1+). */
+@media screen {
+    :root[data-theme="dark"] {
+        color-scheme: dark;
+        --page-bg: #0b1220;
+        --surface: #131c2e;
+        --subtle-bg: #1c2740;
+        --line: #2c3a54;
+        --control-border: #7c8aa3;
+        --ink: #e6ebf2;
+        --muted: #a7b3c6;
+        --heading: #cfe0ff;
+        --accent: #93bbff;
+        --fill: #93bbff;
+        --on-fill: #0b1220;
+        --green: #4ade80;
+        --green-fill: #34d399;
+        --on-green: #04281a;
+        --green-bg: #0f2b22;
+        --focus-ring: #7ab8ff;
+        --disabled: #5b6880;
+        --pressed: #33425e;
+        --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+    }
+}
+
+/* The "Dark mode" switch, top right of the navy hero (its own row on
+   phones). A real button with role="switch", so screen readers say
+   "Dark mode, switch, on/off". */
+.hero .container {
+    position: relative;
+}
+
+.theme-bar {
+    display: flex;
+    justify-content: flex-end;
+    margin-bottom: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .theme-bar {
+        position: absolute;
+        top: 0;
+        right: calc(var(--bs-gutter-x) * 0.5);
+        margin: 0;
+    }
+}
+
+.theme-switch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    min-height: 2.25rem;
+    padding: 0.3rem 0.5rem 0.3rem 0.85rem;
+    border: 1px solid rgba(255, 255, 255, 0.6);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    color: #fff;
+    font: inherit;
+    font-size: 0.95rem;
+    font-weight: 700;
+}
+
+.theme-switch:hover {
+    background: rgba(255, 255, 255, 0.18);
+}
+
+.theme-switch:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+}
+
+/* The track and knob: knob on the left and hollow = off; on the right on
+   a mint track = on (position shows it, not just color) */
+.theme-switch-track {
+    position: relative;
+    flex: none;
+    width: 2.4rem;
+    height: 1.35rem;
+    border: 2px solid #fff;
+    border-radius: 999px;
+}
+
+.theme-switch-knob {
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: calc(1.35rem - 8px);
+    height: calc(1.35rem - 8px);
+    border-radius: 50%;
+    background: #fff;
+    transition: transform 0.2s ease;
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-track {
+    border-color: var(--mint);
+    background: var(--mint);
+}
+
+.theme-switch[aria-checked="true"] .theme-switch-knob {
+    background: var(--navy);
+    transform: translateX(1.05rem);
+}
+
 /* ========== SURFACES ========== */
 .main {
     position: relative;
@@ -171,7 +301,7 @@ a:focus-visible {
 }
 
 .surface {
-    background: #fff;
+    background: var(--surface);
     border: 1px solid var(--line);
     border-radius: var(--radius);
     box-shadow: var(--shadow-card);
@@ -188,14 +318,14 @@ a:focus-visible {
     margin: 0 0 0.75rem;
     font-size: 1.35rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--heading);
 }
 
 .subsection-title {
     margin: 1.5rem 0 0.25rem;
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--heading);
 }
 
 /* ========== HOW PAY WORKS + RATES ========== */
@@ -233,7 +363,7 @@ a:focus-visible {
     border-radius: var(--radius-sm);
     overflow: hidden;
     table-layout: fixed;
-    background: #fff;
+    background: var(--surface);
 }
 
 .rates-table thead {
@@ -255,7 +385,7 @@ a:focus-visible {
 
 .rates-table td {
     border-top: 1px solid var(--line);
-    color: var(--navy);
+    color: var(--heading);
     font-variant-numeric: tabular-nums;
 }
 
@@ -317,7 +447,7 @@ a:focus-visible {
     margin: 0 0 1rem;
     font-size: 1.25rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--heading);
 }
 
 .step-num {
@@ -338,7 +468,8 @@ a:focus-visible {
 }
 
 .step-num.is-done {
-    background: var(--green);
+    background: var(--green-fill);
+    color: var(--on-green);
     animation: pop 0.3s ease-out;
 }
 
@@ -369,12 +500,13 @@ a:focus-visible {
     border: 2px solid var(--control-border);
     border-radius: var(--radius-sm);
     font-size: 1.05rem;
+    background-color: var(--surface);
     color: var(--ink);
     transition: border-color 0.2s ease;
 }
 
 .form-select:hover {
-    border-color: var(--navy);
+    border-color: var(--heading);
 }
 
 .form-select:focus {
@@ -426,7 +558,7 @@ a:focus-visible {
     padding: 0.5rem 0.75rem;
     border: 2px solid var(--control-border);
     border-radius: var(--radius-sm);
-    background: #fff;
+    background: var(--surface);
     color: var(--ink);
     font-weight: 700;
     line-height: 1.2;
@@ -444,15 +576,15 @@ a:focus-visible {
 }
 
 .segmented-options label:hover {
-    border-color: var(--navy);
+    border-color: var(--heading);
     background: var(--subtle-bg);
 }
 
 /* Selected: filled navy plus a check mark, so it isn't shown by color alone */
 .segmented-options input:checked+label {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: #fff;
+    border-color: var(--fill);
+    background: var(--fill);
+    color: var(--on-fill);
 }
 
 .segmented-options input:checked+label::before {
@@ -460,7 +592,12 @@ a:focus-visible {
     flex: none;
     width: 1.1rem;
     height: 1.1rem;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / contain no-repeat;
+    /* Drawn in the label's own text color, so it matches in dark mode */
+    background: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / contain no-repeat;
+    /* Windows high-contrast mode would otherwise blank the background */
+    forced-color-adjust: none;
 }
 
 .segmented-options input:focus-visible+label {
@@ -524,12 +661,12 @@ a:focus-visible {
     margin-top: auto;
     border: 2px solid var(--control-border);
     border-radius: var(--radius-sm);
-    background: #fff;
+    background: var(--surface);
     transition: border-color 0.2s ease;
 }
 
 .stepper-control:hover {
-    border-color: var(--navy);
+    border-color: var(--heading);
 }
 
 .stepper-control:focus-within {
@@ -545,7 +682,7 @@ a:focus-visible {
     padding: 0;
     border: 0;
     background: var(--subtle-bg);
-    color: var(--navy);
+    color: var(--heading);
     cursor: pointer;
     transition: background-color 0.15s ease;
 }
@@ -563,7 +700,7 @@ a:focus-visible {
 }
 
 .stepper-btn:active {
-    background: #cbd5e1;
+    background: var(--pressed);
 }
 
 .stepper-btn:focus-visible {
@@ -571,7 +708,7 @@ a:focus-visible {
 }
 
 .stepper-btn[aria-disabled="true"] {
-    color: #94a3b8;
+    color: var(--disabled);
     background: var(--subtle-bg);
     cursor: not-allowed;
 }
@@ -582,8 +719,8 @@ a:focus-visible {
     border: 0;
     border-left: 1px solid var(--line);
     border-right: 1px solid var(--line);
-    background: #fff;
-    color: var(--navy);
+    background: var(--surface);
+    color: var(--heading);
     font: inherit;
     font-size: 1.3rem;
     font-weight: 700;
@@ -614,7 +751,7 @@ a:focus-visible {
     align-items: center;
     border: 1px solid var(--control-border);
     border-radius: 999px;
-    background: #fff;
+    background: var(--surface);
     color: var(--muted);
     font-size: 0.95rem;
     font-weight: 700;
@@ -781,7 +918,7 @@ a:focus-visible {
     padding: 1rem 1.25rem;
     border: 1px solid var(--line);
     border-radius: 12px;
-    background: #fff;
+    background: var(--surface);
 }
 
 .method-card h3 {
@@ -807,8 +944,8 @@ a:focus-visible {
 .badge-higher {
     padding: 0.2rem 0.65rem;
     border-radius: 999px;
-    background: var(--green);
-    color: #fff;
+    background: var(--green-fill);
+    color: var(--on-green);
     font-size: 0.75rem;
     font-weight: 700;
     letter-spacing: 0.02em;
@@ -818,7 +955,7 @@ a:focus-visible {
     margin: 0.25rem 0 0.5rem;
     font-size: 1.6rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--heading);
     font-variant-numeric: tabular-nums;
 }
 
@@ -957,14 +1094,14 @@ body.has-results-bar .scroll-to-top {
     margin: 0 0 1.25rem;
     padding: 1rem 1.25rem;
     border-radius: var(--radius);
-    background: #f1f5f9;
+    background: var(--subtle-bg);
 }
 
 .tools-explainer-title {
     margin: 0 0 0.35rem;
     font-size: 1rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--heading);
 }
 
 .tools-explainer p {
@@ -995,7 +1132,7 @@ body.has-results-bar .scroll-to-top {
     padding: 1.25rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
-    background: #fff;
+    background: var(--surface);
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08), 0 6px 16px rgba(15, 23, 42, 0.08);
 }
 
@@ -1027,7 +1164,7 @@ body.has-results-bar .scroll-to-top {
     margin: 0 0 0.35rem;
     font-size: 1.1rem;
     font-weight: 700;
-    color: var(--navy);
+    color: var(--heading);
 }
 
 /* Store links look like small buttons and sit at the bottom of each card */
@@ -1044,16 +1181,16 @@ body.has-results-bar .scroll-to-top {
     padding: 0.3rem 0.85rem;
     border: 1px solid var(--control-border);
     border-radius: 999px;
-    color: var(--navy);
+    color: var(--heading);
     font-size: 0.9rem;
     font-weight: 700;
     text-decoration: none;
 }
 
 .tool-links a:hover {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: #fff;
+    border-color: var(--fill);
+    background: var(--fill);
+    color: var(--on-fill);
 }
 
 .tools-more {
@@ -1061,7 +1198,7 @@ body.has-results-bar .scroll-to-top {
 }
 
 .tools-more a {
-    color: var(--navy);
+    color: var(--heading);
     font-weight: 700;
 }
 
@@ -1110,9 +1247,9 @@ footer .btn-outline-secondary {
 }
 
 footer .btn-outline-secondary:hover {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: #fff;
+    border-color: var(--fill);
+    background: var(--fill);
+    color: var(--on-fill);
 }
 
 /* Scroll to Top Button */
@@ -1234,7 +1371,7 @@ footer .btn-outline-secondary:hover {
 }
 
 .install-modal-content {
-    background-color: #ffffff;
+    background-color: var(--surface);
     margin: 5% auto;
     padding: 0;
     border-radius: 12px;
@@ -1287,7 +1424,7 @@ footer .btn-outline-secondary:hover {
 }
 
 .platform-instructions h4 {
-    color: var(--clark-navy);
+    color: var(--heading);
     font-size: 1.25rem;
     margin-bottom: 1rem;
     font-weight: 700;
@@ -1304,8 +1441,20 @@ footer .btn-outline-secondary:hover {
 }
 
 .platform-instructions strong {
-    color: var(--clark-navy);
+    color: var(--heading);
     font-weight: 700;
+}
+
+/* "Benefits" box in the install dialog (themed, unlike Bootstrap's bg-light) */
+.install-benefits {
+    background: var(--subtle-bg);
+    color: var(--ink);
+}
+
+/* Bootstrap's grey "text-muted" notes in the dialog, in our own muted color
+   so they meet contrast in both modes */
+.install-modal .text-muted {
+    color: var(--muted) !important;
 }
 
 
@@ -1363,6 +1512,43 @@ footer .btn-outline-secondary:hover {
     }
 }
 
+/* ========== GLOSSARY ("What the terms mean") ========== */
+.glossary {
+    margin-top: 2rem;
+}
+
+.glossary-intro {
+    max-width: 48rem;
+    margin: 0 0 0.5rem;
+}
+
+.glossary-intro a,
+.info-copy a {
+    color: var(--heading);
+}
+
+/* Three groups side by side on wide screens, stacked on phones */
+.glossary-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    gap: 0.5rem 2rem;
+}
+
+.glossary dl {
+    margin: 0.5rem 0 0;
+}
+
+.glossary dt {
+    margin-top: 0.75rem;
+    color: var(--heading);
+    font-weight: 700;
+}
+
+.glossary dd {
+    margin: 0.15rem 0 0;
+    line-height: 1.55;
+}
+
 /* ========== "WHAT'S THIS?" DEFINITIONS ==========
    Plain-language explanations that open in place (<details>), so the form
    stays short for people who already know the terms. */
@@ -1377,7 +1563,7 @@ footer .btn-outline-secondary:hover {
     gap: 0.4rem;
     /* at least 24px tall to tap (WCAG 2.5.8) */
     min-height: 24px;
-    color: var(--navy-2);
+    color: var(--accent);
     font-weight: 700;
     text-decoration: underline;
     text-underline-offset: 3px;
@@ -1405,7 +1591,7 @@ footer .btn-outline-secondary:hover {
 }
 
 .define summary:hover {
-    color: var(--navy);
+    color: var(--heading);
 }
 
 .define summary:focus-visible {
@@ -1417,7 +1603,7 @@ footer .btn-outline-secondary:hover {
 .define-body {
     margin-top: 0.5rem;
     padding: 0.75rem 1rem;
-    border-left: 3px solid var(--navy-2);
+    border-left: 3px solid var(--accent);
     border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
     background: var(--subtle-bg);
     line-height: 1.55;
@@ -1494,7 +1680,7 @@ footer .btn-outline-secondary:hover {
 }
 
 .growth-swatch-hourly {
-    border-top: 3px dashed var(--navy-2);
+    border-top: 3px dashed var(--accent);
 }
 
 .growth-plot svg {
@@ -1522,7 +1708,7 @@ footer .btn-outline-secondary:hover {
 }
 
 .growth-hourly {
-    stroke: var(--navy-2);
+    stroke: var(--accent);
     stroke-width: 3;
     stroke-dasharray: 7 5;
 }
@@ -1540,7 +1726,7 @@ footer .btn-outline-secondary:hover {
 
 .growth-dot-parity,
 .growth-dot-hourly {
-    stroke: #fff;
+    stroke: var(--surface);
     stroke-width: 2;
 }
 
@@ -1549,7 +1735,7 @@ footer .btn-outline-secondary:hover {
 }
 
 .growth-dot-hourly {
-    fill: var(--navy-2);
+    fill: var(--accent);
 }
 
 .growth-axis {
@@ -1634,16 +1820,16 @@ footer .btn-outline-secondary:hover {
     padding: 0.5rem 1.1rem;
     border: 1px solid var(--control-border);
     border-radius: 999px;
-    background: #fff;
-    color: var(--navy);
+    background: var(--surface);
+    color: var(--heading);
     font: inherit;
     font-weight: 700;
 }
 
 .btn-print:hover {
-    border-color: var(--navy);
-    background: var(--navy);
-    color: #fff;
+    border-color: var(--fill);
+    background: var(--fill);
+    color: var(--on-fill);
 }
 
 /* Only exists on paper (see the @media print rules below) */
@@ -1675,6 +1861,7 @@ footer .btn-outline-secondary:hover {
     .info-card,
     #calculator-form,
     .tools,
+    .glossary,
     footer,
     .results-bar,
     .scroll-to-top,

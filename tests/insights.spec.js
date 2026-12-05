@@ -157,13 +157,21 @@ test.describe('What\'s this? definitions', () => {
         }
     });
 
-    test('the Step A explanation matches qtr_pay', async ({ page }) => {
+    test('the Step A explanations match qtr_pay', async ({ page }) => {
         await page.goto('/pay.html');
         const qtrPay = await page.evaluate(() => qtr_pay);
         const dollars = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
         const annual = Number((await page.locator('#step-a-annual').textContent()).replace(/[$,]/g, ''));
         expect(Math.round(annual / 3 * 0.72), 'Step A ÷ 3 × 72%').toBe(qtrPay);
-        await expect(page.locator('#step-a-quarter')).toHaveText(dollars(qtrPay));
+        // Every copy on the page (the note and the glossary) agrees
+        for (const text of await page.locator('[data-step-a]').allTextContents()) {
+            expect(text, 'Step A').toBe(dollars(annual));
+        }
+        const quarterCopies = page.locator('[data-qtr-pay]');
+        await expect(quarterCopies).toHaveCount(2);
+        for (const text of await quarterCopies.allTextContents()) {
+            expect(text, 'full-load quarterly pay').toBe(dollars(qtrPay));
+        }
         // The worked example: 10 of a 15-hour full load
         await expect(page.locator('.info-card .define-body')).toContainText(dollars(qtrPay * 10 / 15));
     });
@@ -265,4 +273,16 @@ test.describe('Share on phones', () => {
         await page.click('#copyLinkBtn');
         await expect(page.locator('#share-status')).toHaveText(/^Link copied\./);
     });
+});
+
+test('the glossary defines every term, and the intro links to it', async ({ page }) => {
+    await page.goto('/pay.html');
+    const terms = await page.locator('.glossary dt').allTextContents();
+    for (const term of ['Adjunct', 'Affiliate', 'Associate', 'Moonlight', 'Contact hours', 'Full load', 'FTE (full-time equivalent)',
+        'Lecture', 'Lab', 'Quarter', 'Step A', 'Parity pay', 'Hourly pay', 'Final exam rate', 'Other Assignment rate']) {
+        expect(terms, term).toContain(term);
+    }
+    await page.getByRole('link', { name: 'See what they mean' }).click();
+    await expect(page).toHaveURL(/#glossary-title$/);
+    await expect(page.getByRole('heading', { name: 'What the terms mean' })).toBeInViewport();
 });

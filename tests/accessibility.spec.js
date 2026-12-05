@@ -12,9 +12,12 @@ async function expectNoAxeViolations(page) {
     expect(readable).toEqual([]);
 }
 
-for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
-    test.describe(name, () => {
-        test.use({ viewport });
+const SCREENS = [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]];
+const THEMES = ['light', 'dark'];
+// Every check runs in light mode and dark mode, on a computer and a phone
+for (const [screen, viewport] of SCREENS) {
+    for (const colorScheme of THEMES) test.describe(`${screen}, ${colorScheme} mode`, () => {
+        test.use({ viewport, colorScheme });
 
         test('empty form has no WCAG violations', async ({ page }) => {
             await page.goto('/pay.html');
@@ -66,6 +69,17 @@ test('no paragraphs that look like headings (WAVE "Possible heading")', async ({
         return text && text.length < 50 && p.getClientRects().length && (size > 20 || (size >= 16 && bold));
     }).map(p => p.textContent.trim()));
     expect(lookLikeHeadings).toEqual([]);
+});
+
+// WAVE's "Redundant link" alert: two links in a row that go to the same
+// place make keyboard and screen-reader users hear the same link twice.
+test('no two links in a row go to the same place (WAVE "Redundant link")', async ({ page }) => {
+    await page.goto('/pay.html');
+    await fillForm(page, { dept: 'ACCT', hours: 10, status: 'adjunct', lecture: 6, lab: 4 });
+    const repeats = await page.$$eval('a[href]', links => links
+        .filter((link, i) => i > 0 && link.href === links[i - 1].href)
+        .map(link => `${link.textContent.trim()} → ${link.href}`));
+    expect(repeats).toEqual([]);
 });
 
 // WCAG 1.4.10 Reflow + 1.4.12 Text Spacing: at 320px wide, with the text

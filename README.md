@@ -28,6 +28,11 @@ rates.
 - **Plain-language definitions:** "What's this?" notes explain full load,
   contact hours, each status, lecture versus lab, and how parity pay is
   worked out, in words taken from the contract.
+- **Glossary:** "What the terms mean" defines all the contract vocabulary
+  (adjunct, affiliate, FTE, Step A, Other Assignment rate and more) in one
+  place.
+- **Light and dark mode:** matches the device's setting, with a "Dark mode"
+  switch that's remembered. Printouts are always black on white.
 - **Print, save as PDF or save as a Word document:** a one-page summary of
   the entries, the estimate and the math, to keep or to check against a
   paycheck. The Word file is built in the browser, with no add-ons.
@@ -88,8 +93,9 @@ The steps are in the comment at the top of `js/script.js`. In short:
    `js/script.js`.
 2. Change the rates table in `pay.html` to match. The page shows one copy of
    the rates and calculates with the other, and a test checks they agree.
-   Also update the Step A figures in "How is parity pay worked out?" in
-   `pay.html`; a test checks those against `qtr_pay` too.
+   Also update the Step A and full-load figures in "How is parity pay
+   worked out?" and the glossary in `pay.html` (marked `data-step-a` and
+   `data-qtr-pay`); a test checks those against `qtr_pay` too.
 3. Update any department full loads in `pay.html`.
 4. Release a new version (below) and update the expected amounts in
    `tests/calculations.spec.js`.
@@ -108,7 +114,7 @@ Then run the tests. One of them fails if the four don't match.
 
 ## Tests
 
-51 browser tests cover the pay math, WCAG 2.2 AA (with axe), working offline,
+62 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode (with axe), working offline,
 and the release checklist above. They run on GitHub after every push; the
 badge at the top shows the latest result. To run them yourself (needs Node.js
 and Google Chrome):
