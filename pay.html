@@ -14,7 +14,9 @@
          The image is social/social-card.png; its source is social/social-card.html.
          These need FULL addresses (Facebook and LinkedIn ignore relative ones).
          If the app ever moves, update og:url, og:image and the canonical link,
-         and the same tags in index.html. -->
+         and the same tags in index.html. After changing the image, raise the
+         ?v= number on og:image (here and in index.html): sites cache preview
+         images by address, so a new number makes them fetch the new one. -->
     <link rel="canonical"
         href="https://belgort-clark.github.io/adjunct-pay-estimator/pay.html">
     <meta property="og:type" content="website">
@@ -25,7 +27,7 @@
     <meta property="og:description"
         content="See your quarterly pay under parity pay and hourly pay with the 2025&ndash;2027 rates. You&rsquo;re paid the higher of the two.">
     <meta property="og:image"
-        content="https://belgort-clark.github.io/adjunct-pay-estimator/social/social-card.png">
+        content="https://belgort-clark.github.io/adjunct-pay-estimator/social/social-card.png?v=2">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
     <meta property="og:image:height" content="630">

@@ -9,6 +9,9 @@
   screenshot of this page at that size. Save the result as social-card.png
   in this folder.
 
+  The icon is icons/icon192.png, so after changing the app icon (see
+  icons/make-icons.cjs), regenerate this image too.
+
   The example amounts match what the app shows for an adjunct in a 15-hour
   department teaching 5 contact hours (3 lecture, 2 lab, 1 final).
 -->
@@ -79,6 +82,22 @@
             line-height: 1.02;
             font-weight: 700;
             letter-spacing: -0.01em;
+        }
+
+        /* The app icon beside the eyebrow, like an app name next to its icon */
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .brand img {
+            border-radius: 15px;
+            box-shadow: 0 8px 20px rgba(0, 10, 30, 0.4);
+        }
+
+        .sub strong {
+            color: #fff;
         }
 
         .sub {
@@ -210,10 +229,13 @@
 <body>
     <div class="main">
         <div class="text">
-            <p class="eyebrow">Clark College · Part-Time Faculty</p>
+            <div class="brand">
+                <img src="../icons/icon192.png" alt="" width="64" height="64">
+                <p class="eyebrow">Clark College · Part-Time Faculty</p>
+            </div>
             <h1>Adjunct Pay<br>Estimator</h1>
             <p class="sub">See your quarterly pay under parity pay and hourly
-                pay.<br>You’re paid the higher of the two.</p>
+                pay.<br><strong>You’re paid the higher of the two.</strong></p>
         </div>
 
         <div class="card">
