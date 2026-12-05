@@ -50,15 +50,19 @@
     /* Brand */
     --navy: #002855;
     --navy-2: #003d7a;
-    --green: #047857;          /* money / "higher" — 5.5:1 on white */
+    /* money / "higher" — 5.5:1 on white */
+    --green: #047857;
     --green-bg: #ecfdf5;
-    --mint: #6ee7b7;           /* accents on navy only */
+    /* accents on navy only */
+    --mint: #6ee7b7;
 
     /* Neutrals */
     --ink: #1e293b;
-    --muted: #475569;          /* 7.5:1 on white */
+    /* 7.5:1 on white */
+    --muted: #475569;
     --line: #e2e8f0;
-    --control-border: #64748b; /* 4.8:1 — visible control edges */
+    /* 4.8:1 — visible control edges */
+    --control-border: #64748b;
     --page-bg: #f4f6fa;
     --subtle-bg: #f1f5f9;
 
@@ -153,7 +157,8 @@ a:focus-visible {
 /* ========== SURFACES ========== */
 .main {
     position: relative;
-    margin-top: -2.5rem; /* cards float over the hero */
+    /* cards float over the hero */
+    margin-top: -2.5rem;
 }
 
 .surface {
@@ -422,13 +427,13 @@ a:focus-visible {
 }
 
 /* Selected: filled navy plus a check mark, so it isn't shown by color alone */
-.segmented-options input:checked + label {
+.segmented-options input:checked+label {
     border-color: var(--navy);
     background: var(--navy);
     color: #fff;
 }
 
-.segmented-options input:checked + label::before {
+.segmented-options input:checked+label::before {
     content: "";
     flex: none;
     width: 1.1rem;
@@ -436,7 +441,7 @@ a:focus-visible {
     background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.segmented-options input:focus-visible + label {
+.segmented-options input:focus-visible+label {
     outline: 3px solid var(--focus-ring);
     outline-offset: 2px;
 }
