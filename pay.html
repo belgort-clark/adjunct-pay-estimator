@@ -65,7 +65,7 @@
         rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous">
-    <link rel="stylesheet" href="css/style.css?version=3.19">
+    <link rel="stylesheet" href="css/style.css?version=3.20">
     <!-- Light or dark mode, chosen before anything is drawn so the page never
          flashes the wrong colors: the person's saved choice, or else their
          device setting. The switch itself is in js/script.js. -->
@@ -426,11 +426,13 @@
                                 <label for="status-adjunct">Adjunct</label>
                                 <input type="radio" name="status"
                                     id="status-affiliate" value="affiliate">
-                                <label for="status-affiliate">Affiliate /
-                                    Moonlight</label>
+                                <label for="status-affiliate">Affiliate</label>
                                 <input type="radio" name="status"
                                     id="status-associate" value="associate">
                                 <label for="status-associate">Associate</label>
+                                <input type="radio" name="status"
+                                    id="status-moonlight" value="moonlight">
+                                <label for="status-moonlight">Moonlight</label>
                             </div>
                             <details class="define">
                                 <summary>Which status am I?</summary>
@@ -445,7 +447,8 @@
                                         <dt>Moonlight</dt>
                                         <dd>Full-time faculty teaching beyond
                                             their full-time load. Moonlight work
-                                            is paid at the affiliate rate.</dd>
+                                            is paid hourly only, at the
+                                            affiliate rate.</dd>
                                         <dt>Associate</dt>
                                         <dd>An affiliate with an associate
                                             contract, which offers at least half
@@ -768,7 +771,8 @@
                         <dd>Teaching outside a full-time load: by full-time
                             faculty beyond their teaching load, or by other
                             full-time College employees beyond their workload.
-                            Full-time faculty are paid the affiliate rate for
+                            It&rsquo;s paid hourly only, never parity, and
+                            full-time faculty are paid the affiliate rate for
                             it.</dd>
                     </dl>
                 </div>
@@ -978,7 +982,7 @@
             College Computer
             Technology
             Department<br>
-            <br>Version 3.19 - December 4, 2026
+            <br>Version 3.20 - December 5, 2026
             <br>
             <span class="footer-actions">
                 <button id="installHelp"
@@ -1153,7 +1157,7 @@
         </div>
     </div>
 
-    <script src="js/script.js?version=3.19"></script>
+    <script src="js/script.js?version=3.20"></script>
 
     <!-- Service Worker Registration for PWA -->
     <script>

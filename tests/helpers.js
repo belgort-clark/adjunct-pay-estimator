@@ -2,7 +2,7 @@
 
 // Fills in the form like a person would. Leave out anything you want blank.
 //   dept:   the department as it appears in the list, e.g. 'ACCT'
-//   status: 'adjunct' | 'affiliate' | 'associate'
+//   status: 'adjunct' | 'affiliate' | 'associate' | 'moonlight'
 async function fillForm(page, { dept, hours, status, lecture, lab, final }) {
     if (dept) await page.selectOption('#dept', { label: dept });
     if (hours !== undefined) await page.fill('#hours', String(hours));

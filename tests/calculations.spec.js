@@ -30,6 +30,23 @@ test('16-hour full load: affiliate, 4 of 16 hours', async ({ page }) => {
     await expect(summary(page)).toHaveText('You’ll be paid $4,966.50. Parity pay — $1,352.90 more than hourly pay.');
 });
 
+test('moonlight: hourly only, at the affiliate rate, never parity', async ({ page }) => {
+    // Full-time faculty teaching moonlight get hourly pay only (no parity),
+    // at the affiliate rate: 3 x 10 x $96.64 + 1 x $189.09 = $3,088.29.
+    // Parity would have been 10/15 x $19,866 = $13,244.00, so this also
+    // checks it isn't used.
+    await fillForm(page, { dept: 'ACCT', hours: 10, status: 'moonlight', lecture: 3, final: 1 });
+    await expect(summary(page)).toHaveText('You’ll be paid $3,088.29. Hourly pay — moonlight work is paid hourly only.');
+    const detail = page.locator('#results-detail');
+    await expect(detail).toContainText('Doesn’t apply: moonlight work is paid hourly only.');
+    await expect(detail).toContainText('Affiliate rates (used for moonlight)');
+    await expect(detail).not.toContainText('$13,244.00');
+    await expect(page.locator('#results-bars')).toBeHidden();
+    await expect(page.locator('.growth')).toHaveCount(0);
+    // A link keeps the status
+    await expect(page).toHaveURL(/status=moonlight/);
+});
+
 test('parity only, before hourly details are entered', async ({ page }) => {
     await fillForm(page, { dept: 'ACCT', hours: 5 });
     await expect(page.locator('#results-amount')).toHaveText('$6,622.00');

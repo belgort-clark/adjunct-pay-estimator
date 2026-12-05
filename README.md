@@ -57,7 +57,9 @@ determine what anyone is actually paid.
   salary of $82,775 ÷ 3 quarters × 72%.
 - **Hourly pay** = lecture hours × 10 weeks × lecture rate + lab hours × 10
   weeks × lab rate + final exams × final-exam rate. The rates depend on
-  status (adjunct, affiliate/moonlight or associate).
+  status (adjunct, affiliate or associate).
+- **Moonlight** (full-time faculty teaching beyond their load) is paid hourly
+  pay only, at the affiliate rate. Parity doesn't apply.
 
 ## How it's built
 
@@ -118,7 +120,7 @@ Then run the tests. One of them fails if the four don't match.
 
 ## Tests
 
-67 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode
+68 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode
 (with axe), working offline, and the release checklist above. They run on
 GitHub after every push; the badge at the top shows the latest result. To run them yourself (needs Node.js
 and Google Chrome):

@@ -154,18 +154,20 @@ a:focus-visible {
 }
 
 .hero-title {
-    margin: 0.25rem 0 0.5rem;
-    font-size: clamp(1.85rem, 1.2rem + 2.5vw, 2.75rem);
+    margin: 0.5rem 0 0.75rem;
+    font-size: clamp(1.9rem, 1.2rem + 2.75vw, 3rem);
     font-weight: 700;
-    line-height: 1.1;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
     color: #fff;
 }
 
 .hero-subtitle {
     max-width: 38rem;
-    font-size: 1.1rem;
+    font-size: 1.15rem;
     line-height: 1.5;
-    color: #e2e8f0;
+    /* 8:1 or better on the navy */
+    color: #cbd5e1;
     /* On narrow phones, where a sentence has to wrap, avoid leaving one word
        alone on the last line */
     text-wrap: pretty;
@@ -175,6 +177,13 @@ a:focus-visible {
    instead of leaving "of the two." on its own */
 .hero-subtitle span {
     display: block;
+}
+
+/* The second sentence is the point, so it stands out */
+.hero-subtitle span+span {
+    margin-top: 0.15rem;
+    font-weight: 700;
+    color: #fff;
 }
 
 
@@ -338,21 +347,22 @@ a:focus-visible {
     font-size: 1.05rem;
     line-height: 1.6;
     margin: 0 0 0.75rem;
+    text-wrap: pretty;
 }
 
 /* Parity pay and hourly pay side by side, stacked when there isn't room.
-   min(16rem, 100%) stops them overflowing on very narrow screens. */
+   min(16rem, 100%) stops them overflowing on very narrow screens. They span
+   the full card, lining up with the rates table below; each box is still
+   narrow enough for a comfortable line length. */
 .pay-methods {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
-    gap: 0.75rem;
-    max-width: 48rem;
+    gap: 1rem;
     margin: 0 0 1rem;
 }
 
-/* Styled like the Parity pay and Hourly pay cards in the results */
 .pay-method {
-    background: var(--surface);
+    background: var(--subtle-bg);
     border: 1px solid var(--line);
     border-radius: 12px;
     box-shadow: var(--shadow-soft);
@@ -370,6 +380,8 @@ a:focus-visible {
     margin: 0;
     font-size: 1.05rem;
     line-height: 1.6;
+    /* Avoid leaving one word (such as "$19,866.") alone on the last line */
+    text-wrap: pretty;
 }
 
 .table-note {
@@ -573,9 +585,23 @@ a:focus-visible {
     gap: 0.5rem;
 }
 
-@media (min-width: 576px) {
+/* Status buttons: one column, 2 × 2, or 4 across, depending on how much
+   room the form has. These measure the form (a container query), not the
+   screen, and in rem, so larger text gets fewer columns instead of
+   overflowing (WCAG 1.4.4, 1.4.10). */
+fieldset.segmented {
+    container-type: inline-size;
+}
+
+@container (min-width: 17rem) {
     .segmented-options {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@container (min-width: 34rem) {
+    .segmented-options {
+        grid-template-columns: repeat(4, 1fr);
     }
 }
 

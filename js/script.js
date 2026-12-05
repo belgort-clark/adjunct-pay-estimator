@@ -79,8 +79,9 @@ const qtr_pay = 19866; // 2025-2027 contract
 // "Other assignment" ($44.65/hr) appears only in that table; the calculator
 // doesn't use it. Librarians and counselors are paid at the lecture rate for
 // their status.
-// The keys (adjunct, affiliate, associate) must match the value="" of the
-// status radio buttons in pay.html.
+// The keys (adjunct, affiliate, associate, moonlight) must match the value=""
+// of the status radio buttons in pay.html. Moonlight has no rates of its own:
+// see rates.moonlight below.
 const rates = {
     adjunct: {
         general: {
@@ -137,12 +138,29 @@ const rates = {
     }
 };
 
+// Full-time faculty teaching moonlight are paid the affiliate rate
+// (contract Article VI.G), and only hourly: parity pay is for part-time
+// faculty who don't hold another job at the College.
+rates.moonlight = rates.affiliate;
+const HOURLY_ONLY = ['moonlight'];
+
 // Lecture and lab hours are entered PER WEEK; a quarter is 10 teaching weeks.
 // Final exams are a flat amount each, not multiplied by weeks.
 const WEEKS_PER_QUARTER = 10;
 
-// How each status is named in the results ("Adjunct rates, 10-week quarter.")
-const STATUS_NAMES = { adjunct: 'Adjunct', affiliate: 'Affiliate / Moonlight', associate: 'Associate' };
+// How each status is named in the results and the printout
+const STATUS_NAMES = { adjunct: 'Adjunct', affiliate: 'Affiliate', associate: 'Associate', moonlight: 'Moonlight' };
+
+// The note under the hourly math: "Adjunct rates, 10-week quarter."
+function ratesNote(status) {
+    const whose = status === 'moonlight' ? 'Affiliate rates (used for moonlight)' : `${STATUS_NAMES[status]} rates`;
+    return `${whose}, ${WEEKS_PER_QUARTER}-week quarter.`;
+}
+
+// Why there's no parity pay for a status, or '' if parity applies
+function noParityReason(status) {
+    return HOURLY_ONLY.includes(status) ? 'Doesn’t apply: moonlight work is paid hourly only.' : '';
+}
 
 // ========== HELPERS ==========
 
@@ -188,7 +206,8 @@ function fieldValue(id) {
     return Math.min(Math.max(v, parseInt(input.min, 10)), parseInt(input.max, 10));
 }
 
-// 'adjunct' | 'affiliate' | 'associate', or '-' if no status is picked yet
+// 'adjunct' | 'affiliate' | 'associate' | 'moonlight', or '-' if no status
+// is picked yet
 function selectedStatus() {
     const checked = document.querySelector('input[name="status"]:checked');
     return checked ? checked.value : '-';
@@ -210,13 +229,14 @@ function readForm() {
 }
 
 // Works out whichever methods have enough input. Returns:
-//   parity: { amount } or null if department/contact hours are missing
+//   parity: { amount } or null if department/contact hours are missing, or
+//           the status is paid hourly only (moonlight)
 //   hourly: { amount, lines: [{ text, amount }] } or null if status/hours are missing
 //   winner: 'parity' | 'hourly' | 'tie', or null if neither can be calculated
 // The `lines` are the "show the math" rows displayed under hourly pay.
 function calculate(f) {
     let parity = null;
-    if (f.deptLoad && f.hours > 0) {
+    if (f.deptLoad && f.hours > 0 && !HOURLY_ONLY.includes(f.status)) {
         parity = { amount: (f.hours / f.deptLoad) * qtr_pay };
     }
 
@@ -267,7 +287,7 @@ function calculate(f) {
 // amount, and a line explaining which method won. The same words are used for
 // the screen-reader announcement in update(), so the two never disagree.
 // Returns null when there's nothing to show yet.
-function headline(result) {
+function headline(result, f = readForm()) {
     const { parity, hourly, winner } = result;
     if (!winner) {
         return null;
@@ -287,6 +307,9 @@ function headline(result) {
     if (parity) {
         return { kicker: 'Estimated parity pay', amount: parity.amount, method: 'Add your hourly-pay details to compare' };
     }
+    if (HOURLY_ONLY.includes(f.status)) {
+        return { kicker: 'You’ll be paid', amount: hourly.amount, method: 'Hourly pay — moonlight work is paid hourly only' };
+    }
     return { kicker: 'Estimated hourly pay', amount: hourly.amount, method: 'Add your department and contact hours to compare' };
 }
 
@@ -299,6 +322,12 @@ function headline(result) {
 // a heading to checkers such as WAVE ("Possible heading").
 function parityCardHtml(f, result) {
     const { parity, winner } = result;
+    if (noParityReason(f.status)) {
+        return `<div class="method-card">
+            <h3>Parity pay</h3>
+            <p class="method-hint">${noParityReason(f.status)}</p>
+        </div>`;
+    }
     if (!parity) {
         return `<div class="method-card is-pending">
             <h3>Parity pay</h3>
@@ -337,7 +366,7 @@ function hourlyCardHtml(f, result) {
         <h3>Hourly pay${higher ? '<span class="badge-higher">Higher</span>' : ''}</h3>
         <div class="method-amount">${formatMoney(hourly.amount)}</div>
         <ul class="math">${lines}</ul>
-        <p class="math-footnote">${STATUS_NAMES[f.status]} rates, ${WEEKS_PER_QUARTER}-week quarter.</p>
+        <p class="math-footnote">${ratesNote(f.status)}</p>
     </div>`;
 }
 
@@ -417,7 +446,7 @@ function renderSteps(f) {
 // lab), so an extra lecture or lab hour also adds a contact hour.
 // Returns [{ label, amount, gain, note }], or [] when there's no estimate.
 function whatIfRows(f, result) {
-    const now = headline(result);
+    const now = headline(result, f);
     if (!now) {
         return [];
     }
@@ -438,7 +467,7 @@ function whatIfRows(f, result) {
             const more = { ...f };
             Object.entries(o.add).forEach(([id, n]) => { more[id] += n; });
             const r = calculate(more);
-            const amount = headline(r).amount;
+            const amount = headline(r, more).amount;
             const gain = amount - now.amount;
             let note = '';
             if (result.parity && result.hourly) {
@@ -1393,12 +1422,12 @@ function estimateDocumentXml(f, result, contractUrl) {
             wPara(`× ${formatMoney(qtr_pay)} full-load quarterly pay at 72% parity`)
         );
     } else {
-        parts.push(wPara('Parity pay', 'Heading2'), wPara('Not calculated: no department or contact hours entered.'));
+        parts.push(wPara('Parity pay', 'Heading2'), wPara(noParityReason(f.status) || 'Not calculated: no department or contact hours entered.'));
     }
     if (result.hourly) {
         parts.push(wPara(`Hourly pay: ${formatMoney(result.hourly.amount)}${higherNote('hourly')}`, 'Heading2'));
         result.hourly.lines.forEach(l => parts.push(wPara(`${l.text} = ${formatMoney(l.amount)}`)));
-        parts.push(wPara(`${STATUS_NAMES[f.status]} rates, ${WEEKS_PER_QUARTER}-week quarter.`, 'Small'));
+        parts.push(wPara(ratesNote(f.status), 'Small'));
     } else {
         parts.push(wPara('Hourly pay', 'Heading2'), wPara('Not calculated: no status or lecture, lab or final-exam hours entered.'));
     }
