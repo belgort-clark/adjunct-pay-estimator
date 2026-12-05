@@ -1,0 +1,32 @@
+# Runs the automated tests (tests/) on GitHub every time something is pushed.
+# If a test fails, GitHub emails the person who pushed, and the Actions tab
+# shows what broke. Download the "playwright-report" file from the failed run
+# to see screenshots and details.
+#
+# This doesn't stop GitHub Pages from publishing, so fix a failure right away.
+name: Tests
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # adds a "Run workflow" button on the Actions tab
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

@@ -1,2 +1,7 @@
 # macOS Finder files (created in every folder you open on a Mac)
 .DS_Store
+
+# Test tooling (see tests/README.md)
+node_modules/
+test-results/
+playwright-report/

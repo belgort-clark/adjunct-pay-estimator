@@ -65,7 +65,7 @@
         rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous">
-    <link rel="stylesheet" href="css/style.css?version=3.9">
+    <link rel="stylesheet" href="css/style.css?version=3.10">
     <title>Clark College Adjunct Pay Estimator</title>
 </head>
 
@@ -534,6 +534,15 @@
                     <p id="results-summary" class="visually-hidden"
                         aria-live="polite" aria-atomic="true"></p>
                     <div id="results-detail" class="results-detail"></div>
+                    <!-- Always shown, so nobody mistakes the estimate for what
+                         payroll will actually pay. -->
+                    <p class="results-disclaimer">This is an estimate. Your
+                        contract and Clark College payroll determine what you
+                        are actually paid. Rates are from the
+                        <a
+                            href="https://www.ccahe.org/file_viewer.php?id=68282">2025&ndash;2027
+                            faculty contract (Word document)</a>.
+                    </p>
                 </section>
             </div>
         </div>
@@ -547,7 +556,7 @@
             College Computer
             Technology
             Department<br>
-            <br>Version 3.9 - December 4, 2026
+            <br>Version 3.10 - December 4, 2026
             <br>
             <span class="footer-actions">
                 <button id="installHelp"
@@ -722,7 +731,7 @@
         </div>
     </div>
 
-    <script src="js/script.js?version=3.9"></script>
+    <script src="js/script.js?version=3.10"></script>
 
     <!-- Service Worker Registration for PWA -->
     <script>

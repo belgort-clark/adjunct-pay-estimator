@@ -33,6 +33,8 @@
  *     - pay.html: ?version=X.Y on the style.css and script.js links
  *     - service-worker.js: CACHE_NAME (this is what clears the old offline copy)
  *     - INSTALL.md: the version line at the bottom
+ *   Then run the automated tests (npm test). They also run on GitHub after
+ *   every push. See tests/README.md.
  *
  * ACCESSIBILITY
  *   This app must meet WCAG 2.2 AA, so test after every change. A few things
@@ -707,40 +709,50 @@ document.addEventListener('DOMContentLoaded', () => {
 // button's data-to attribute (see pay.html) and only decoded here, when the
 // button is clicked, so bots that harvest email addresses from web pages
 // don't find it.
-document.addEventListener('DOMContentLoaded', () => {
-    const reportBug = document.getElementById('reportBug');
 
-    reportBug.addEventListener('click', () => {
-        let to;
-        try {
-            to = atob(reportBug.dataset.to);
-        } catch (err) {
-            console.warn('Report a Bug: data-to in pay.html is not a base64-encoded address.');
-            return;
+// Builds the mailto: link for the current form, or returns null if data-to
+// isn't set up. It's a separate function so the automated tests can check the
+// email without actually opening an email app.
+function bugReportUrl() {
+    const reportBug = document.getElementById('reportBug');
+    let to;
+    try {
+        to = atob(reportBug.dataset.to);
+    } catch (err) {
+        console.warn('Report a Bug: data-to in pay.html is not a base64-encoded address.');
+        return null;
+    }
+    const f = readForm();
+    const version = (document.querySelector('footer').textContent.match(/Version [^\n]+/) || ['Version unknown'])[0].trim();
+    const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    const body = [
+        'What happened?',
+        '',
+        '',
+        'What did you expect to happen?',
+        '',
+        '',
+        '----',
+        'Details to help track it down (feel free to edit):',
+        `App: ${version}`,
+        `Page: ${location.href}`,
+        `Browser: ${navigator.userAgent}`,
+        `Screen: ${window.innerWidth} x ${window.innerHeight}`,
+        `Installed as an app: ${installed ? 'yes' : 'no'}`,
+        `Department: ${f.deptLoad === null ? 'not chosen' : `${f.deptName} (full load ${f.deptLoad})`}`,
+        `Contact hours: ${f.hours}`,
+        `Status: ${f.status === '-' ? 'not chosen' : f.status}`,
+        `Lecture hours/week: ${f.lecture}, Lab hours/week: ${f.lab}, Final exams: ${f.final}`
+    ].join('\r\n');
+    const subject = `Adjunct Pay Estimator bug report (${version.split(' - ')[0]})`;
+    return `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('reportBug').addEventListener('click', () => {
+        const url = bugReportUrl();
+        if (url) {
+            window.location.href = url;
         }
-        const f = readForm();
-        const version = (document.querySelector('footer').textContent.match(/Version [^\n]+/) || ['Version unknown'])[0].trim();
-        const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-        const body = [
-            'What happened?',
-            '',
-            '',
-            'What did you expect to happen?',
-            '',
-            '',
-            '----',
-            'Details to help track it down (feel free to edit):',
-            `App: ${version}`,
-            `Page: ${location.href}`,
-            `Browser: ${navigator.userAgent}`,
-            `Screen: ${window.innerWidth} x ${window.innerHeight}`,
-            `Installed as an app: ${installed ? 'yes' : 'no'}`,
-            `Department: ${f.deptLoad === null ? 'not chosen' : `${f.deptName} (full load ${f.deptLoad})`}`,
-            `Contact hours: ${f.hours}`,
-            `Status: ${f.status === '-' ? 'not chosen' : f.status}`,
-            `Lecture hours/week: ${f.lecture}, Lab hours/week: ${f.lab}, Final exams: ${f.final}`
-        ].join('\r\n');
-        const subject = `Adjunct Pay Estimator bug report (${version.split(' - ')[0]})`;
-        window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
 });

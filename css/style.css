@@ -202,6 +202,19 @@ a:focus-visible {
     color: var(--muted);
 }
 
+/* "This is an estimate" note at the bottom of the results panel */
+.results-disclaimer {
+    margin: 1.25rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.results-disclaimer a {
+    color: var(--ink);
+}
+
 .rates-table {
     width: 100%;
     margin: 0.75rem 0 0;

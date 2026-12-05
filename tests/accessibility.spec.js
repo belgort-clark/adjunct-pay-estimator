@@ -1,0 +1,85 @@
+// WCAG 2.2 AA checks. axe catches most problems automatically; the other
+// tests cover things axe can't see (reflow, text spacing, covered focus).
+// Passing these doesn't replace a quick check with a keyboard and a
+// screen reader, but a failure here always means something to fix.
+const { test, expect } = require('@playwright/test');
+const AxeBuilder = require('@axe-core/playwright').default;
+const { fillForm, WCAG_TAGS } = require('./helpers');
+
+async function expectNoAxeViolations(page) {
+    const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+    const readable = violations.map(v => `${v.id}: ${v.help} (${v.nodes.map(n => n.target.join(' ')).join(', ')})`);
+    expect(readable).toEqual([]);
+}
+
+for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }]]) {
+    test.describe(name, () => {
+        test.use({ viewport });
+
+        test('empty form has no WCAG violations', async ({ page }) => {
+            await page.goto('/pay.html');
+            await expectNoAxeViolations(page);
+        });
+
+        test('filled-in form has no WCAG violations', async ({ page }) => {
+            await page.goto('/pay.html');
+            await fillForm(page, { dept: 'ACCT', hours: 5, status: 'adjunct', lecture: 3, lab: 2, final: 1 });
+            await expectNoAxeViolations(page);
+        });
+
+        test('Install as App dialog has no WCAG violations', async ({ page }) => {
+            await page.goto('/pay.html');
+            await page.click('#installHelp');
+            await expect(page.locator('#installModal')).toBeVisible();
+            await expectNoAxeViolations(page);
+        });
+    });
+}
+
+test('index.html fallback page has no WCAG violations', async ({ page }) => {
+    // index.html normally forwards straight to pay.html. Strip the forwarding
+    // so we can check the "go to the Adjunct Pay Estimator" fallback text.
+    await page.route('**/index.html', async route => {
+        const body = (await (await route.fetch()).text())
+            .replace(/<meta http-equiv="refresh"[^>]*>/, '')
+            .replace(/<script>[\s\S]*?<\/script>/, '');
+        await route.fulfill({ body, contentType: 'text/html' });
+    });
+    await page.goto('/index.html');
+    await expectNoAxeViolations(page);
+});
+
+// WCAG 1.4.10 Reflow + 1.4.12 Text Spacing: at 320px wide, with the text
+// spacing people may force on with a browser extension, nothing should
+// need sideways scrolling.
+test('320px wide with extra text spacing: no sideways scrolling', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 640 });
+    await page.goto('/pay.html');
+    await page.addStyleTag({
+        content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }'
+    });
+    await fillForm(page, { dept: 'ACCT', hours: 5, status: 'associate', lecture: 3, lab: 2, final: 1 });
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, 'pixels of sideways scrolling').toBeLessThanOrEqual(0);
+});
+
+// WCAG 2.4.11 Focus Not Obscured: the fixed scroll-to-top button and the
+// phone results bar must never cover the footer buttons when they have focus.
+test('footer buttons are not covered on a phone', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/pay.html');
+    await fillForm(page, { dept: 'ACCT', hours: 5 });
+    for (const id of ['installHelp', 'reportBug']) {
+        await page.focus(`#${id}`);
+        const covered = await page.evaluate(id => {
+            const box = document.getElementById(id).getBoundingClientRect();
+            const overlaps = el => {
+                if (!el || el.hidden || getComputedStyle(el).display === 'none' || getComputedStyle(el).opacity === '0') return false;
+                const r = el.getBoundingClientRect();
+                return !(r.right <= box.left || r.left >= box.right || r.bottom <= box.top || r.top >= box.bottom);
+            };
+            return { scrollTop: overlaps(document.getElementById('scrollTopBtn')), resultsBar: overlaps(document.getElementById('resultsBar')) };
+        }, id);
+        expect(covered, `#${id} covered by`).toEqual({ scrollTop: false, resultsBar: false });
+    }
+});
