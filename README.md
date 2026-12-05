@@ -123,7 +123,7 @@ Then run the tests. One of them fails if the four don't match.
 
 ## Tests
 
-70 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode
+71 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode
 (with axe), working offline, and the release checklist above. They run on
 GitHub after every push; the badge at the top shows the latest result. To run them yourself (needs Node.js
 and Google Chrome):

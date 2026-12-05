@@ -547,6 +547,7 @@ function whatIfCardHtml(f, result) {
 
 // Returns null when there's nothing to chart. Otherwise:
 //   points: [{ hours, parity, hourly }] for 1..maxHours
+//   lead: how the takeaway sentence starts ("With only lecture hours", …)
 //   parityAt(n), hourlyAt(n): pay at n contact hours (straight lines)
 //   you: the person's own contact hours, and lecture + lab hours
 function growthModel(f, result) {
@@ -565,7 +566,9 @@ function growthModel(f, result) {
     for (let n = 1; n <= maxHours; n++) {
         points.push({ hours: n, parity: parityAt(n), hourly: hourlyAt(n) });
     }
-    return { points, parityAt, hourlyAt, maxHours, you: { contact: f.hours, taught } };
+    // How the takeaway sentence starts, matching what was entered
+    const lead = f.lab === 0 ? 'With only lecture hours' : f.lecture === 0 ? 'With only lab hours' : 'With your mix of lecture and lab';
+    return { points, parityAt, hourlyAt, maxHours, lead, you: { contact: f.hours, taught } };
 }
 
 // The one-sentence takeaway, e.g. "Hourly pay is higher up to 2 contact hours
@@ -575,13 +578,13 @@ function growthSentence(model) {
     const firstParity = model.points.find(p => Math.round(p.parity * 100) > Math.round(p.hourly * 100));
     const range = `from 1 to ${model.maxHours} contact hours a week`;
     if (!firstParity) {
-        return `With your mix of lecture and lab, hourly pay is higher at every load ${range}.`;
+        return `${model.lead}, hourly pay is higher at every load ${range}.`;
     }
     if (firstParity.hours === 1) {
-        return `With your mix of lecture and lab, parity pay is higher at every load ${range}.`;
+        return `${model.lead}, parity pay is higher at every load ${range}.`;
     }
     const before = firstParity.hours - 1;
-    return `With your mix of lecture and lab, hourly pay is higher up to ${before} contact ${plural(before, 'hour', 'hours')} a week. From ${firstParity.hours}, parity pay is higher.`;
+    return `${model.lead}, hourly pay is higher up to ${before} contact ${plural(before, 'hour', 'hours')} a week. From ${firstParity.hours}, parity pay is higher.`;
 }
 
 // A "nice" gridline step (1, 2, 2.5 or 5 × a power of 10) at least `raw`

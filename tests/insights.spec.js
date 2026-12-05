@@ -236,14 +236,21 @@ test.describe('How your pay grows', () => {
         await page.goto('/pay.html');
         // Hourly: 8 finals = $1,323.60 plus $854.80 an hour; parity $1,324.40 an hour
         await fillForm(page, { dept: 'ACCT', hours: 1, status: 'adjunct', lecture: 1, final: 8 });
-        await expect(page.locator('.growth-sentence')).toHaveText('With your mix of lecture and lab, hourly pay is higher up to 2 contact hours a week. From 3, parity pay is higher.');
+        await expect(page.locator('.growth-sentence')).toHaveText('With only lecture hours, hourly pay is higher up to 2 contact hours a week. From 3, parity pay is higher.');
+    });
+
+    test('says "only lab hours" when there are no lecture hours', async ({ page }) => {
+        await page.goto('/pay.html');
+        // Parity $1,324.40 an hour beats hourly's $730.10 (lab rate × 10) at every load
+        await fillForm(page, { dept: 'ACCT', hours: 5, status: 'adjunct', lab: 5 });
+        await expect(page.locator('.growth-sentence')).toHaveText('With only lab hours, parity pay is higher at every load from 1 to 15 contact hours a week.');
     });
 
     test('in a department with a big full load, hourly can be higher all the way', async ({ page }) => {
         await page.goto('/pay.html');
         // LIBR's full load is 35, so parity pays $567.60 an hour against $854.80
         await fillForm(page, { dept: 'LIBR', hours: 5, status: 'adjunct', lecture: 5 });
-        await expect(page.locator('.growth-sentence')).toHaveText('With your mix of lecture and lab, hourly pay is higher at every load from 1 to 35 contact hours a week.');
+        await expect(page.locator('.growth-sentence')).toHaveText('With only lecture hours, hourly pay is higher at every load from 1 to 35 contact hours a week.');
     });
 
     test('only appears once both methods can be compared', async ({ page }) => {
