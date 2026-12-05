@@ -59,7 +59,10 @@ determine what anyone is actually paid.
   weeks × lab rate + final exams × final-exam rate. The rates depend on
   status (adjunct, affiliate or associate).
 - **Moonlight** (full-time faculty teaching beyond their load) is paid hourly
-  pay only, at the affiliate rate. Parity doesn't apply.
+  pay only, at the affiliate rate. Parity doesn't apply. In Dental Hygiene
+  every moonlight hour, labs included, is paid at the lecture rate. Payroll
+  works moonlight out from the whole load, so the app says its moonlight
+  figure is approximate.
 
 ## How it's built
 
@@ -120,7 +123,7 @@ Then run the tests. One of them fails if the four don't match.
 
 ## Tests
 
-69 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode
+70 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode
 (with axe), working offline, and the release checklist above. They run on
 GitHub after every push; the badge at the top shows the latest result. To run them yourself (needs Node.js
 and Google Chrome):

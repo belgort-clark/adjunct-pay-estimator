@@ -40,11 +40,29 @@ test('moonlight: hourly only, at the affiliate rate, never parity', async ({ pag
     const detail = page.locator('#results-detail');
     await expect(detail).toContainText('Doesn’t apply: moonlight work is paid hourly only.');
     await expect(detail).toContainText('Affiliate rates (used for moonlight)');
+    await expect(detail).toContainText('Payroll works moonlight pay out from your whole load');
     await expect(detail).not.toContainText('$13,244.00');
     await expect(page.locator('#results-bars')).toBeHidden();
     await expect(page.locator('.growth')).toHaveCount(0);
     // A link keeps the status
     await expect(page).toHaveURL(/status=moonlight/);
+});
+
+test('moonlight in Dental Hygiene: labs at the lecture rate', async ({ page }) => {
+    // Article VI.G: Dental Hygiene moonlight is all at the (affiliate) lecture
+    // rate: 2 x 10 x $96.64 + 3 x 10 x $96.64 = $1,932.80 + $2,899.20 = $4,832.00
+    // (At the lab rate the labs would be 3 x 10 x $84.04 = $2,521.20.)
+    await fillForm(page, { dept: 'DH', status: 'moonlight', lecture: 2, lab: 3 });
+    await expect(page.locator('#results-amount')).toHaveText('$4,832.00');
+    const detail = page.locator('#results-detail');
+    await expect(detail).toContainText('3 lab hrs × 10 wks × $96.64 (lecture rate)');
+    await expect(detail).toContainText('DH moonlight is paid at the lecture rate, labs included.');
+    // Any other department, and any other status in DH, still uses the lab
+    // rate: in ACCT, $1,932.80 + $2,521.20 = $4,454.00
+    await fillForm(page, { dept: 'ACCT' });
+    await expect(page.locator('#results-amount')).toHaveText('$4,454.00');
+    await fillForm(page, { dept: 'DH', status: 'affiliate' });
+    await expect(detail).toContainText('3 lab hrs × 10 wks × $84.04');
 });
 
 test('parity only, before hourly details are entered', async ({ page }) => {

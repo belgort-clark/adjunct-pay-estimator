@@ -144,6 +144,17 @@ const rates = {
 rates.moonlight = rates.affiliate;
 const HOURLY_ONLY = ['moonlight'];
 
+// Moonlight in these departments is paid at the lecture rate for every hour,
+// labs included (contract Article VI.G names Nursing and Dental Hygiene).
+// The names must match the department list in pay.html exactly. There's no
+// Nursing option in that list today; if one comes back, add its name here.
+const MOONLIGHT_LECTURE_RATE_DEPTS = ['DH'];
+
+// True when this person's lab hours are paid at the lecture rate
+function labAtLectureRate(f) {
+    return f.status === 'moonlight' && MOONLIGHT_LECTURE_RATE_DEPTS.includes(f.deptName);
+}
+
 // Lecture and lab hours are entered PER WEEK; a quarter is 10 teaching weeks.
 // Final exams are a flat amount each, not multiplied by weeks.
 const WEEKS_PER_QUARTER = 10;
@@ -151,10 +162,19 @@ const WEEKS_PER_QUARTER = 10;
 // How each status is named in the results and the printout
 const STATUS_NAMES = { adjunct: 'Adjunct', affiliate: 'Affiliate', associate: 'Associate', moonlight: 'Moonlight' };
 
-// The note under the hourly math: "Adjunct rates, 10-week quarter."
-function ratesNote(status) {
-    const whose = status === 'moonlight' ? 'Affiliate rates (used for moonlight)' : `${STATUS_NAMES[status]} rates`;
-    return `${whose}, ${WEEKS_PER_QUARTER}-week quarter.`;
+// The note under the hourly math: "Adjunct rates, 10-week quarter." For
+// moonlight it also says the estimate is approximate: payroll works moonlight
+// out from the person's whole load (in-load teaching, release time and all,
+// contract Article VI.G), which this app doesn't ask for.
+function ratesNote(f) {
+    if (f.status !== 'moonlight') {
+        return `${STATUS_NAMES[f.status]} rates, ${WEEKS_PER_QUARTER}-week quarter.`;
+    }
+    return [
+        `Affiliate rates (used for moonlight), ${WEEKS_PER_QUARTER}-week quarter.`,
+        labAtLectureRate(f) ? `${f.deptName} moonlight is paid at the lecture rate, labs included.` : '',
+        'Payroll works moonlight pay out from your whole load, so its figure may differ.'
+    ].filter(Boolean).join(' ');
 }
 
 // Why there's no parity pay for a status, or '' if parity applies
@@ -251,9 +271,10 @@ function calculate(f) {
             });
         }
         if (f.lab > 0) {
+            const labRate = labAtLectureRate(f) ? r.lecture_rate : r.lab_rate;
             lines.push({
-                text: `${f.lab} lab ${plural(f.lab, 'hr', 'hrs')} × ${WEEKS_PER_QUARTER} wks × ${formatMoney(r.lab_rate)}`,
-                amount: f.lab * WEEKS_PER_QUARTER * r.lab_rate
+                text: `${f.lab} lab ${plural(f.lab, 'hr', 'hrs')} × ${WEEKS_PER_QUARTER} wks × ${formatMoney(labRate)}${labAtLectureRate(f) ? ' (lecture rate)' : ''}`,
+                amount: f.lab * WEEKS_PER_QUARTER * labRate
             });
         }
         if (f.final > 0) {
@@ -366,7 +387,7 @@ function hourlyCardHtml(f, result) {
         <h3>Hourly pay${higher ? '<span class="badge-higher">Higher</span>' : ''}</h3>
         <div class="method-amount">${formatMoney(hourly.amount)}</div>
         <ul class="math">${lines}</ul>
-        <p class="math-footnote">${ratesNote(f.status)}</p>
+        <p class="math-footnote">${ratesNote(f)}</p>
     </div>`;
 }
 
@@ -1427,7 +1448,7 @@ function estimateDocumentXml(f, result, contractUrl) {
     if (result.hourly) {
         parts.push(wPara(`Hourly pay: ${formatMoney(result.hourly.amount)}${higherNote('hourly')}`, 'Heading2'));
         result.hourly.lines.forEach(l => parts.push(wPara(`${l.text} = ${formatMoney(l.amount)}`)));
-        parts.push(wPara(ratesNote(f.status), 'Small'));
+        parts.push(wPara(ratesNote(f), 'Small'));
     } else {
         parts.push(wPara('Hourly pay', 'Heading2'), wPara('Not calculated: no status or lecture, lab or final-exam hours entered.'));
     }
