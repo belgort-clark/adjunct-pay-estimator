@@ -295,6 +295,8 @@ function headline(result) {
 // green "Higher" badge only appears when both methods can be compared.
 // (Only numbers and our own department names go into this HTML, never free
 // text typed by the user, so building it as a string is safe.)
+// The amounts are <div>s, not <p>s: a short, big, bold paragraph looks like
+// a heading to checkers such as WAVE ("Possible heading").
 function parityCardHtml(f, result) {
     const { parity, winner } = result;
     if (!parity) {
@@ -306,7 +308,7 @@ function parityCardHtml(f, result) {
     const higher = winner === 'parity' && result.hourly;
     return `<div class="method-card${higher ? ' is-higher' : ''}">
         <h3>Parity pay${higher ? '<span class="badge-higher">Higher</span>' : ''}</h3>
-        <p class="method-amount">${formatMoney(parity.amount)}</p>
+        <div class="method-amount">${formatMoney(parity.amount)}</div>
         <ul class="math">
             <li><span>${f.hours} of ${f.deptLoad} contact hours</span><span class="math-note">full load for ${f.deptName}</span></li>
             <li><span>× ${formatMoney(qtr_pay)}</span><span class="math-note">full-load quarterly pay at 72% parity</span></li>
@@ -333,7 +335,7 @@ function hourlyCardHtml(f, result) {
         .join('');
     return `<div class="method-card${higher ? ' is-higher' : ''}">
         <h3>Hourly pay${higher ? '<span class="badge-higher">Higher</span>' : ''}</h3>
-        <p class="method-amount">${formatMoney(hourly.amount)}</p>
+        <div class="method-amount">${formatMoney(hourly.amount)}</div>
         <ul class="math">${lines}</ul>
         <p class="math-footnote">${STATUS_NAMES[f.status]} rates, ${WEEKS_PER_QUARTER}-week quarter.</p>
     </div>`;
@@ -356,7 +358,9 @@ function animateAmount(el, to) {
     const start = performance.now();
     const duration = 550; // ms
     const tick = now => {
-        const t = Math.min(1, (now - start) / duration);
+        // Math.max: the first frame's timestamp can be a hair before
+        // `start`, which would briefly show a negative amount
+        const t = Math.min(1, Math.max(0, (now - start) / duration));
         const eased = 1 - Math.pow(1 - t, 3); // fast start, gentle finish
         shownAmount = from + (to - from) * eased;
         el.textContent = formatMoney(t < 1 ? shownAmount : to);

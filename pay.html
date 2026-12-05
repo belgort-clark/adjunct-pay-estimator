@@ -65,7 +65,7 @@
         rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous">
-    <link rel="stylesheet" href="css/style.css?version=3.16">
+    <link rel="stylesheet" href="css/style.css?version=3.17">
     <title>Clark College Adjunct Pay Estimator</title>
 </head>
 
@@ -599,12 +599,17 @@
                             Add your status and lecture, lab or final-exam hours
                             to
                             compare it with hourly pay.</p>
-                        <!-- Visual version; the screen-reader version is #results-summary -->
+                        <!-- Visual version; the screen-reader version is #results-summary.
+                             These are <div>s, not <p>s, on purpose: big bold
+                             <p>s look like headings to checkers like WAVE. -->
                         <div class="results-visual" id="results-visual"
                             aria-hidden="true" hidden>
-                            <p class="results-kicker" id="results-kicker"></p>
-                            <p class="results-amount" id="results-amount"></p>
-                            <p class="results-method" id="results-method"></p>
+                            <div class="results-kicker" id="results-kicker">
+                            </div>
+                            <div class="results-amount" id="results-amount">
+                            </div>
+                            <div class="results-method" id="results-method">
+                            </div>
                             <div class="results-bars" id="results-bars" hidden>
                                 <div class="bar-row" data-method="parity">
                                     <span class="bar-label">Parity</span>
@@ -841,7 +846,7 @@
             College Computer
             Technology
             Department<br>
-            <br>Version 3.16 - December 4, 2026
+            <br>Version 3.17 - December 4, 2026
             <br>
             <span class="footer-actions">
                 <button id="installHelp"
@@ -1016,7 +1021,7 @@
         </div>
     </div>
 
-    <script src="js/script.js?version=3.16"></script>
+    <script src="js/script.js?version=3.17"></script>
 
     <!-- Service Worker Registration for PWA -->
     <script>

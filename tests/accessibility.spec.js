@@ -51,6 +51,23 @@ test('index.html fallback page has no WCAG violations', async ({ page }) => {
     await expectNoAxeViolations(page);
 });
 
+// WAVE's "Possible heading" alert: a short <p> in big or bold text looks
+// like a heading that wasn't marked up as one. Real headings should be <h2>/<h3>;
+// big numbers and labels should be <div>s.
+test('no paragraphs that look like headings (WAVE "Possible heading")', async ({ page }) => {
+    await page.goto('/pay.html');
+    await fillForm(page, { dept: 'ACCT', hours: 10, status: 'adjunct', lecture: 6, lab: 4 });
+    await page.$$eval('details', all => all.forEach(d => { d.open = true; }));
+    const lookLikeHeadings = await page.$$eval('p', ps => ps.filter(p => {
+        const style = getComputedStyle(p);
+        const size = parseFloat(style.fontSize);
+        const bold = parseInt(style.fontWeight, 10) >= 600;
+        const text = p.textContent.trim();
+        return text && text.length < 50 && p.getClientRects().length && (size > 20 || (size >= 16 && bold));
+    }).map(p => p.textContent.trim()));
+    expect(lookLikeHeadings).toEqual([]);
+});
+
 // WCAG 1.4.10 Reflow + 1.4.12 Text Spacing: at 320px wide, with the text
 // spacing people may force on with a browser extension, nothing should
 // need sideways scrolling.
