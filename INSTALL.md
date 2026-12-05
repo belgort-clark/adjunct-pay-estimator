@@ -110,4 +110,4 @@ The app will automatically update when you're online and a new version is availa
 Contact: Professor Emeritus Bruce Elgort  
 Department: Clark College Computer Technology
 
-Version 3.15 - December 4, 2026
+Version 3.16 - December 4, 2026

@@ -25,6 +25,8 @@
  *   3. Department full loads, if any change: the <option value="..."> numbers
  *      in the department list in pay.html. The value is the number of contact
  *      hours in a full load for that department.
+ *   4. The "How is parity pay worked out?" note in pay.html quotes Step A
+ *      and qtr_pay. A test fails if it stops matching qtr_pay.
  *
  * RELEASING A NEW VERSION
  *   Bump the version number in all of these so browsers and installed copies
@@ -43,9 +45,11 @@
  *   with a keyboard, a screen reader, a phone and a checker like WAVE or axe.
  *
  * LAYOUT OF THIS FILE
- *   Pay data → helpers → calculation → rendering → phone results bar →
- *   form events → scroll-to-top button → "Install as App" dialog →
- *   "Report a Bug" button
+ *   Pay data → helpers → calculation → rendering (including "How your pay
+ *   grows" and "What one more would add") → phone results bar →
+ *   shareable link → form events → scroll-to-top button →
+ *   "Install as App" dialog →
+ *   "Report a Bug" button → print / save as PDF → save as Word document
  *
  * BUG REPORTS
  *   The "Report a Bug" button in the footer emails the address stored,
@@ -382,7 +386,7 @@ function renderBars(result) {
         const amount = result[method].amount;
         row.classList.toggle('is-win', result.winner === method);
         row.querySelector('.bar-fill').style.width = `${Math.max(2, (amount / max) * 100)}%`;
-        row.querySelector('.bar-value').textContent = '$' + formatNumber(Math.round(amount).toString());
+        row.querySelector('.bar-value').textContent = wholeDollars(amount);
     });
 }
 
@@ -401,8 +405,247 @@ function renderSteps(f) {
     });
 }
 
+// "What one more would add": how the estimate would change with one more
+// lecture hour, lab hour or final exam (or, with only parity pay so far, one
+// more contact hour). Each row runs calculate() on the person's own entries
+// with one number raised by 1, so it can never disagree with the main
+// estimate. The contract decides parity on total contact hours (lecture +
+// lab), so an extra lecture or lab hour also adds a contact hour.
+// Returns [{ label, amount, gain, note }], or [] when there's no estimate.
+function whatIfRows(f, result) {
+    const now = headline(result);
+    if (!now) {
+        return [];
+    }
+    const extraContact = f.hours > 0 ? 1 : 0; // 0 when they skipped parity
+    const options = result.hourly
+        ? [
+            { label: 'One more lecture hour a week', add: { lecture: 1, hours: extraContact } },
+            { label: 'One more lab hour a week', add: { lab: 1, hours: extraContact } },
+            { label: 'One more final exam', add: { final: 1 } }
+        ]
+        : [{ label: 'One more contact hour a week', add: { hours: 1 } }];
+    const methodName = w => (w === 'parity' ? 'Parity pay' : 'Hourly pay');
+
+    return options
+        // Leave out anything already at its maximum (set in pay.html)
+        .filter(o => Object.entries(o.add).every(([id, n]) => f[id] + n <= parseInt(document.getElementById(id).max, 10)))
+        .map(o => {
+            const more = { ...f };
+            Object.entries(o.add).forEach(([id, n]) => { more[id] += n; });
+            const r = calculate(more);
+            const amount = headline(r).amount;
+            const gain = amount - now.amount;
+            let note = '';
+            if (result.parity && result.hourly) {
+                if (r.winner !== result.winner && r.winner !== 'tie') {
+                    note = `${methodName(r.winner)} would become the higher one.`;
+                } else if (Math.round(gain * 100) === 0) {
+                    note = `${methodName(result.winner)} would still be higher.`;
+                }
+            }
+            return { label: o.label, amount, gain, note };
+        });
+}
+
+// "+$854.80", or "No change" for a gain that rounds to $0.00
+function gainText(gain) {
+    return Math.round(gain * 100) === 0 ? 'No change' : `+${formatMoney(gain)}`;
+}
+
+// The line under each row: "New estimate: $14,568.40." plus any note. With
+// no change, just the note ("Parity pay would still be higher.").
+function whatIfDetail(row) {
+    if (Math.round(row.gain * 100) === 0) {
+        return row.note || 'Your estimate would stay the same.';
+    }
+    return `New estimate: ${formatMoney(row.amount)}.${row.note ? ` ${row.note}` : ''}`;
+}
+
+// Shown under both method cards, and in the footnote of the Word document
+function whatIfFootnote(result) {
+    return result.parity && result.hourly
+        ? 'An extra lecture or lab hour also counts as an extra contact hour for parity pay.'
+        : '';
+}
+
+function whatIfCardHtml(f, result) {
+    const rows = whatIfRows(f, result);
+    if (!rows.length) {
+        return '';
+    }
+    const items = rows.map(row => `<li><span>${row.label}</span><span class="math-amount">${gainText(row.gain)}</span>` +
+        `<span class="math-note whatif-note">${whatIfDetail(row)}</span></li>`).join('');
+    const footnote = whatIfFootnote(result);
+    return `<div class="method-card whatif">
+        <h3>What one more would add</h3>
+        <ul class="math">${items}</ul>
+        ${footnote ? `<p class="math-footnote">${footnote}</p>` : ''}
+    </div>`;
+}
+
+// "How your pay grows": a line chart of parity and hourly pay at every
+// number of contact hours, from 0 up to a full load, with a "You" marker.
+// It only appears when both methods have a number and some lecture or lab
+// hours are entered (the hourly line follows the person's own mix of lecture
+// and lab). The chart is drawn as an SVG sized to the card. Screen readers
+// skip the drawing and get the same information as a sentence and a table.
+
+// Returns null when there's nothing to chart. Otherwise:
+//   points: [{ hours, parity, hourly }] for 1..maxHours
+//   parityAt(n), hourlyAt(n): pay at n contact hours (straight lines)
+//   you: the person's own contact hours, and lecture + lab hours
+function growthModel(f, result) {
+    const taught = f.lecture + f.lab;
+    if (!result.parity || !result.hourly || taught === 0) {
+        return null;
+    }
+    const r = rates[f.status].general;
+    // Hourly pay for one more contact hour, at the person's lecture/lab mix
+    const perHour = WEEKS_PER_QUARTER * (f.lecture * r.lecture_rate + f.lab * r.lab_rate) / taught;
+    const finals = f.final * r.final_rate; // paid however many hours are taught
+    const parityAt = n => (n / f.deptLoad) * qtr_pay;
+    const hourlyAt = n => finals + perHour * n;
+    const maxHours = Math.max(f.deptLoad, f.hours, taught);
+    const points = [];
+    for (let n = 1; n <= maxHours; n++) {
+        points.push({ hours: n, parity: parityAt(n), hourly: hourlyAt(n) });
+    }
+    return { points, parityAt, hourlyAt, maxHours, you: { contact: f.hours, taught } };
+}
+
+// The one-sentence takeaway, e.g. "Hourly pay is higher up to 2 contact hours
+// a week. From 3, parity pay is higher." Both lines are straight, so once
+// parity pulls ahead it stays ahead.
+function growthSentence(model) {
+    const firstParity = model.points.find(p => Math.round(p.parity * 100) > Math.round(p.hourly * 100));
+    const range = `from 1 to ${model.maxHours} contact hours a week`;
+    if (!firstParity) {
+        return `With your mix of lecture and lab, hourly pay is higher at every load ${range}.`;
+    }
+    if (firstParity.hours === 1) {
+        return `With your mix of lecture and lab, parity pay is higher at every load ${range}.`;
+    }
+    const before = firstParity.hours - 1;
+    return `With your mix of lecture and lab, hourly pay is higher up to ${before} contact ${plural(before, 'hour', 'hours')} a week. From ${firstParity.hours}, parity pay is higher.`;
+}
+
+// A "nice" gridline step (1, 2, 2.5 or 5 × a power of 10) at least `raw`
+function niceStep(raw) {
+    const power = Math.pow(10, Math.floor(Math.log10(raw)));
+    return [1, 2, 2.5, 5, 10].map(k => k * power).find(step => step >= raw);
+}
+
+// "$2.5k", or "$500" below a thousand
+function shortMoney(v) {
+    return v >= 1000 ? `$${v / 1000}k` : `$${v}`;
+}
+
+// The SVG itself, drawn at the card's real width so the text stays a
+// readable size on a phone. Parity is a solid green line and hourly a dashed
+// navy one, so they can be told apart without color.
+function growthSvg(model, width) {
+    const height = 210;
+    const m = { top: 24, right: 14, bottom: 26, left: 46 };
+    const w = width - m.left - m.right;
+    const h = height - m.top - m.bottom;
+    const last = model.points[model.points.length - 1];
+    const step = niceStep(Math.max(last.parity, last.hourly) / 4);
+    const top = Math.ceil(Math.max(last.parity, last.hourly) / step) * step;
+    const x = n => m.left + (n / model.maxHours) * w;
+    const y = v => m.top + h - (v / top) * h;
+    const r = n => n.toFixed(1);
+
+    let grid = '';
+    for (let v = 0; v <= top + 0.001; v += step) {
+        grid += `<line class="growth-grid" x1="${m.left}" x2="${m.left + w}" y1="${r(y(v))}" y2="${r(y(v))}"/>` +
+            `<text x="${m.left - 6}" y="${r(y(v) + 4)}" text-anchor="end">${shortMoney(v)}</text>`;
+    }
+    // About one hour label per 40px, so they never crowd on a small phone
+    const maxLabels = Math.min(7, Math.floor(w / 40));
+    const xStep = [1, 2, 5, 10].find(s => model.maxHours / s <= maxLabels) || 10;
+    for (let n = 0; n <= model.maxHours; n += xStep) {
+        grid += `<text x="${r(x(n))}" y="${height - 6}" text-anchor="middle">${n}</text>`;
+    }
+
+    const line = (fn, cls) => `<line class="${cls}" x1="${r(x(0))}" y1="${r(y(fn(0)))}" x2="${r(x(model.maxHours))}" y2="${r(y(fn(model.maxHours)))}"/>`;
+    const youX = x(model.you.contact);
+    const anchor = youX > m.left + w - 20 ? 'end' : youX < m.left + 20 ? 'start' : 'middle';
+    const dot = (n, fn, cls) => `<circle class="${cls}" cx="${r(x(n))}" cy="${r(y(fn(n)))}" r="5.5"/>`;
+
+    return `<svg width="${width}" height="${height}" viewBox="0 0 ${width} ${height}" focusable="false">
+        ${grid}
+        <line class="growth-you" x1="${r(youX)}" x2="${r(youX)}" y1="${m.top - 4}" y2="${m.top + h}"/>
+        <text class="growth-you-label" x="${r(youX)}" y="${m.top - 10}" text-anchor="${anchor}">You</text>
+        ${line(model.hourlyAt, 'growth-hourly')}
+        ${line(model.parityAt, 'growth-parity')}
+        ${dot(model.you.taught, model.hourlyAt, 'growth-dot-hourly')}
+        ${dot(model.you.contact, model.parityAt, 'growth-dot-parity')}
+    </svg>`;
+}
+
+// "$13,244": whole dollars keep the table narrow enough for a small phone
+function wholeDollars(amount) {
+    return '$' + formatNumber(Math.round(amount).toString());
+}
+
+function growthCardHtml(model) {
+    if (!model) {
+        return '';
+    }
+    const rows = model.points.map(p => {
+        const you = p.hours === model.you.contact ? ' (you)' : '';
+        return `<tr${you ? ' class="is-you"' : ''}><th scope="row">${p.hours}${you}</th>` +
+            `<td>${wholeDollars(p.parity)}</td><td>${wholeDollars(p.hourly)}</td></tr>`;
+    }).join('');
+    return `<div class="method-card growth">
+        <h3>How your pay grows</h3>
+        <p class="growth-sentence">${growthSentence(model)}</p>
+        <div aria-hidden="true">
+            <ul class="growth-legend">
+                <li><span class="growth-swatch growth-swatch-parity"></span>Parity pay</li>
+                <li><span class="growth-swatch growth-swatch-hourly"></span>Hourly pay</li>
+            </ul>
+            <div class="growth-plot" id="growth-plot"></div>
+            <p class="growth-axis">Contact hours a week</p>
+        </div>
+        <details class="define" id="growth-table">
+            <summary>Show as a table</summary>
+            <div class="define-body">
+                <table class="growth-table">
+                    <caption class="visually-hidden">Parity and hourly pay at each number of contact hours a week</caption>
+                    <thead><tr><th scope="col">Contact hours</th><th scope="col">Parity pay</th><th scope="col">Hourly pay</th></tr></thead>
+                    <tbody>${rows}</tbody>
+                </table>
+                <p class="math-footnote">Rounded to the nearest dollar.</p>
+            </div>
+        </details>
+    </div>`;
+}
+
+// Draws (or redraws) the chart into its card at the card's current width
+let growthNow = null;  // the model on screen, for redrawing on resize
+let growthWidth = 0;   // the width it was last drawn at
+function drawGrowthChart() {
+    const plot = document.getElementById('growth-plot');
+    if (!plot || !growthNow) {
+        return;
+    }
+    growthWidth = plot.clientWidth;
+    plot.innerHTML = growthSvg(growthNow, Math.max(growthWidth, 240));
+}
+
+// Redraw when the card changes width (window resized, phone turned)
+new ResizeObserver(() => {
+    const plot = document.getElementById('growth-plot');
+    if (plot && plot.clientWidth !== growthWidth) {
+        drawGrowthChart();
+    }
+}).observe(document.getElementById('results-detail'));
+
 let currentBar = null; // { label, amount } shown in the phone bar, or null
 let lastSentence = '';  // last thing announced to screen readers
+let lastDetailHtml = ''; // the cards currently under the results box
 
 // The heart of the app: called after EVERY change to the form. Reads the
 // form, calculates, and redraws the results box, bars, cards and phone bar.
@@ -446,9 +689,30 @@ function update() {
         shownAmount = 0; // so the next result counts up from $0
     }
 
-    document.getElementById('results-detail').innerHTML = h
-        ? `<div class="method-grid">${parityCardHtml(f, result)}${hourlyCardHtml(f, result)}</div>`
+    // Print, Word and Copy link only make sense once there's an estimate
+    document.getElementById('results-actions').hidden = !h;
+    syncAddressBar(f);
+    clearShareMessage();
+
+    // Rebuild the cards only when what they say has changed. Leaving a
+    // number box fires another update() with the same entries; rebuilding
+    // then would swap out "Show as a table" under the mouse and swallow
+    // the click that caused it.
+    growthNow = h ? growthModel(f, result) : null;
+    const detailHtml = h
+        ? `<div class="method-grid">${parityCardHtml(f, result)}${hourlyCardHtml(f, result)}</div>` +
+        growthCardHtml(growthNow) + whatIfCardHtml(f, result)
         : '';
+    if (detailHtml !== lastDetailHtml) {
+        // Keep "Show as a table" open if it was
+        const tableOpen = !!document.querySelector('#growth-table[open]');
+        document.getElementById('results-detail').innerHTML = detailHtml;
+        lastDetailHtml = detailHtml;
+        if (tableOpen && document.getElementById('growth-table')) {
+            document.getElementById('growth-table').open = true;
+        }
+        drawGrowthChart();
+    }
 
     if (h) {
         const label = result.winner === 'tie' ? 'Parity = hourly pay'
@@ -521,6 +785,144 @@ narrowScreen.addEventListener('change', updateResultsBar);
 resultsBar.addEventListener('click', () => {
     resultsPanel.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
     document.getElementById('results-title').focus({ preventScroll: true });
+});
+
+// ========== SHAREABLE LINK ==========
+// The entries are kept in the page address, for example
+//   pay.html?dept=CTEC&hours=10&status=adjunct&lecture=6&lab=4
+// so a bookmark, a refresh or a shared link brings the same estimate back.
+// Nothing is stored anywhere: the address itself carries the entries.
+// The department is saved by its name, not its full load, because several
+// departments share the same full load.
+
+// The query string for a set of entries ('' when nothing is entered)
+function estimateQuery(f) {
+    const params = new URLSearchParams();
+    if (f.deptLoad !== null) {
+        params.set('dept', f.deptName);
+    }
+    if (f.hours > 0) {
+        params.set('hours', f.hours);
+    }
+    if (f.status !== '-') {
+        params.set('status', f.status);
+    }
+    ['lecture', 'lab', 'final'].forEach(id => {
+        if (f[id] > 0) {
+            params.set(id, f[id]);
+        }
+    });
+    return params.toString();
+}
+
+function estimateUrl(f) {
+    const query = estimateQuery(f);
+    return location.origin + location.pathname + (query ? `?${query}` : '');
+}
+
+// Keeps the address bar in step with the form. replaceState changes the
+// address without adding a Back-button entry for every keystroke. Anything
+// else in the address that isn't ours (such as ?utm_source=… on a link from
+// an email) is left alone.
+const LINK_KEYS = ['dept', 'hours', 'status', 'lecture', 'lab', 'final'];
+let lastQuery = null;
+function syncAddressBar(f) {
+    const query = estimateQuery(f);
+    if (query === lastQuery) {
+        return;
+    }
+    lastQuery = query;
+    const params = new URLSearchParams(location.search);
+    LINK_KEYS.forEach(key => params.delete(key));
+    new URLSearchParams(query).forEach((value, key) => params.set(key, value));
+    const search = params.toString();
+    try {
+        history.replaceState(history.state, '', location.pathname + (search ? `?${search}` : '') + location.hash);
+    } catch (e) {
+        // Safari refuses if this happens too often in a short time. Not a
+        // problem: the next change catches up, and Copy link builds its own.
+    }
+}
+
+// On page load, fill the form in from the address. Anything that doesn't
+// match (an unknown department, a number out of range) is ignored or kept
+// within the limits, exactly as if it had been typed.
+function applyLinkedEntries() {
+    const params = new URLSearchParams(location.search);
+    if (params.has('dept')) {
+        const dept = document.getElementById('dept');
+        const option = [...dept.options].find(o => o.value !== '-' && o.text === params.get('dept'));
+        if (option) {
+            // Not dept.value = …: that would pick the FIRST department with
+            // the same full load.
+            dept.selectedIndex = option.index;
+        }
+    }
+    NUMBER_FIELDS.forEach(id => {
+        if (params.has(id)) {
+            const input = document.getElementById(id);
+            input.value = params.get(id);
+            input.value = fieldValue(id);
+        }
+    });
+    const status = params.get('status');
+    if (Object.keys(STATUS_NAMES).includes(status)) {
+        document.getElementById(`status-${status}`).checked = true;
+    }
+}
+
+const shareStatus = document.getElementById('share-status');
+const shareFallback = document.getElementById('share-fallback');
+
+// Called by update(): once the entries change, an old "Link copied" message
+// (or a link shown for copying) no longer matches them.
+function clearShareMessage() {
+    if (shareStatus.textContent) {
+        shareStatus.textContent = '';
+    }
+    shareFallback.hidden = true;
+}
+
+// On phones and tablets the button opens the device's own share menu
+// (Messages, Mail, AirDrop…) instead of copying, and says so. On a computer
+// it copies, since a share menu there is less familiar.
+const useShareSheet = typeof navigator.share === 'function' && window.matchMedia('(pointer: coarse)').matches;
+if (useShareSheet) {
+    document.getElementById('copyLinkText').textContent = 'Share link to this estimate';
+}
+
+document.getElementById('copyLinkBtn').addEventListener('click', async () => {
+    const url = estimateUrl(readForm());
+    if (useShareSheet) {
+        try {
+            await navigator.share({ title: 'Clark College Adjunct Pay Estimator', url });
+            return;
+        } catch (e) {
+            if (e.name === 'AbortError') {
+                return; // they closed the share menu; nothing to do
+            }
+            // Anything else: fall back to copying, below
+        }
+    }
+    let message;
+    try {
+        await navigator.clipboard.writeText(url);
+        shareFallback.hidden = true;
+        message = 'Link copied. Anyone who opens it will see these same entries.';
+    } catch (e) {
+        // Some browsers (or settings) block copying. Show the link instead,
+        // selected, so it can be copied by hand.
+        const input = document.getElementById('share-url');
+        input.value = url;
+        shareFallback.hidden = false;
+        input.focus();
+        input.select();
+        message = 'Your browser didn’t allow copying. The link is in the box below, ready to copy.';
+    }
+    // Clear first, then write a moment later, so screen readers announce the
+    // message again on a second press.
+    shareStatus.textContent = '';
+    setTimeout(() => { shareStatus.textContent = message; }, 100);
 });
 
 // ========== FORM EVENTS ==========
@@ -598,6 +1000,7 @@ function refreshAll() {
     NUMBER_FIELDS.forEach(syncStepperButtons);
     update();
 }
+applyLinkedEntries();
 refreshAll();
 window.addEventListener('pageshow', refreshAll);
 
@@ -754,5 +1157,310 @@ document.addEventListener('DOMContentLoaded', () => {
         if (url) {
             window.location.href = url;
         }
+    });
+});
+
+// ========== PRINT / SAVE AS PDF ==========
+// The button just opens the browser's print dialog; every browser offers
+// "Save as PDF" there, so no PDF library is needed. The print layout lives in
+// the @media print section of style.css: it hides everything except the
+// results and adds a summary of what the person entered. That summary is
+// filled in here, right before printing, which also covers Ctrl+P / Cmd+P.
+
+// What the person entered, as [label, value] rows. Shared by the printout and
+// the Word document so they always match.
+function entryRows(f) {
+    return [
+        ['Department', f.deptLoad === null ? 'Not chosen' : `${f.deptName} (full load: ${f.deptLoad} contact hours)`],
+        ['Contact hours', String(f.hours)],
+        ['Status', f.status === '-' ? 'Not chosen' : STATUS_NAMES[f.status]],
+        ['Lecture hours per week', String(f.lecture)],
+        ['Lab hours per week', String(f.lab)],
+        ['Final exams', String(f.final)]
+    ];
+}
+
+// "2025–2027 rates · Version 3.16 · belgort-clark.github.io/adjunct-pay-estimator/"
+function reportFooterText() {
+    const version = (document.querySelector('footer').textContent.match(/Version [\d.]+/) || [''])[0];
+    const address = document.querySelector('link[rel="canonical"]').href.replace(/^https:\/\//, '').replace(/pay\.html$/, '');
+    return `2025–2027 rates · ${version} · ${address}`;
+}
+
+function todayLong() {
+    return new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+}
+
+function fillPrintSummary() {
+    const f = readForm();
+    const h = headline(calculate(f));
+    // If the total is still counting up, jump to the final amount so the
+    // printout never shows an in-between number.
+    if (h) {
+        cancelAnimationFrame(countFrame);
+        shownAmount = h.amount;
+        document.getElementById('results-amount').textContent = formatMoney(h.amount);
+    }
+
+    document.getElementById('print-meta').textContent = `Printed ${todayLong()} · ${reportFooterText()}`;
+
+    const list = document.getElementById('print-entries');
+    list.replaceChildren(...entryRows(f).flatMap(([label, value]) => {
+        const dt = document.createElement('dt');
+        dt.textContent = label;
+        const dd = document.createElement('dd');
+        dd.textContent = value;
+        return [dt, dd];
+    }));
+}
+
+window.addEventListener('beforeprint', fillPrintSummary);
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('printBtn').addEventListener('click', () => {
+        fillPrintSummary();
+        window.print();
+    });
+});
+
+// ========== SAVE AS WORD DOCUMENT ==========
+// Builds a real .docx file in the browser and downloads it. No library: a
+// .docx is just a zip of a few XML files, so this writes those files and a
+// minimal (uncompressed) zip around them. It has the same content as the
+// printout, with real headings and a table so it works with screen readers
+// and opens in Word, Pages, Google Docs and LibreOffice.
+//
+// If you change what the estimate says, change it here too. The Word XML
+// format is documented at https://learn.microsoft.com/office/open-xml/
+
+// Escapes text for XML
+function xmlText(text) {
+    return String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+// One run of text, optionally bold
+function wRun(text, bold = false) {
+    return `<w:r>${bold ? '<w:rPr><w:b/></w:rPr>' : ''}<w:t xml:space="preserve">${xmlText(text)}</w:t></w:r>`;
+}
+
+// A paragraph. style is a style id from WORD_STYLES (e.g. 'Heading1'); runs is
+// a string of wRun()s or plain text.
+function wPara(runs, style) {
+    const content = runs.startsWith('<w:') ? runs : wRun(runs);
+    return `<w:p>${style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : ''}${content}</w:p>`;
+}
+
+// A two-column table whose first row repeats as a header (for screen readers)
+function wTable(header, rows) {
+    const cell = (text, bold) => `<w:tc><w:tcPr><w:tcW w:w="4680" w:type="dxa"/></w:tcPr>${wPara(wRun(text, bold))}</w:tc>`;
+    const headerRow = `<w:tr><w:trPr><w:tblHeader/></w:trPr>${cell(header[0], true)}${cell(header[1], true)}</w:tr>`;
+    const bodyRows = rows.map(([a, b]) => `<w:tr>${cell(a)}${cell(b)}</w:tr>`).join('');
+    return `<w:tbl><w:tblPr><w:tblStyle w:val="EntriesTable"/><w:tblW w:w="9360" w:type="dxa"/>` +
+        `<w:tblCaption w:val="Your entries"/></w:tblPr><w:tblGrid><w:gridCol w:w="4680"/><w:gridCol w:w="4680"/></w:tblGrid>` +
+        `${headerRow}${bodyRows}</w:tbl>`;
+}
+
+const WORD_STYLES = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+<w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/><w:sz w:val="22"/><w:lang w:val="en-US"/></w:rPr></w:rPrDefault>
+<w:pPrDefault><w:pPr><w:spacing w:after="120" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults>
+<w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style>
+<w:style w:type="paragraph" w:styleId="Title"><w:name w:val="Title"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:spacing w:after="60"/></w:pPr><w:rPr><w:b/><w:color w:val="002855"/><w:sz w:val="40"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="360" w:after="120"/><w:outlineLvl w:val="0"/></w:pPr><w:rPr><w:b/><w:color w:val="002855"/><w:sz w:val="30"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Heading2"><w:name w:val="heading 2"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:pPr><w:keepNext/><w:spacing w:before="240" w:after="80"/><w:outlineLvl w:val="1"/></w:pPr><w:rPr><w:b/><w:color w:val="002855"/><w:sz w:val="26"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Amount"><w:name w:val="Amount"/><w:basedOn w:val="Normal"/><w:pPr><w:spacing w:after="40"/></w:pPr><w:rPr><w:b/><w:sz w:val="44"/></w:rPr></w:style>
+<w:style w:type="paragraph" w:styleId="Small"><w:name w:val="Small"/><w:basedOn w:val="Normal"/><w:rPr><w:color w:val="475569"/><w:sz w:val="19"/></w:rPr></w:style>
+<w:style w:type="character" w:styleId="Hyperlink"><w:name w:val="Hyperlink"/><w:rPr><w:color w:val="0B4F8A"/><w:u w:val="single"/></w:rPr></w:style>
+<w:style w:type="table" w:styleId="EntriesTable"><w:name w:val="Entries Table"/><w:tblPr><w:tblBorders>
+<w:top w:val="single" w:sz="4" w:color="CBD5E1"/><w:bottom w:val="single" w:sz="4" w:color="CBD5E1"/><w:insideH w:val="single" w:sz="4" w:color="CBD5E1"/>
+</w:tblBorders><w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>
+</w:styles>`;
+
+// The body of the document, mirroring the results panel
+function estimateDocumentXml(f, result, contractUrl) {
+    const h = headline(result);
+    const parts = [
+        wPara('Clark College Adjunct Pay Estimator', 'Title'),
+        wPara(`Saved ${todayLong()} · ${reportFooterText()}`, 'Small'),
+        wPara('Your entries', 'Heading1'),
+        wTable(['Entry', 'Value'], entryRows(f)),
+        wPara('Your estimate', 'Heading1'),
+        wPara(h.kicker),
+        wPara(formatMoney(h.amount), 'Amount'),
+        wPara(wRun(h.method, true))
+    ];
+
+    const higherNote = method => (result.winner === method && result.parity && result.hourly ? ' (higher)' : '');
+    if (result.parity) {
+        parts.push(
+            wPara(`Parity pay: ${formatMoney(result.parity.amount)}${higherNote('parity')}`, 'Heading2'),
+            wPara(`${f.hours} of ${f.deptLoad} contact hours (full load for ${f.deptName})`),
+            wPara(`× ${formatMoney(qtr_pay)} full-load quarterly pay at 72% parity`)
+        );
+    } else {
+        parts.push(wPara('Parity pay', 'Heading2'), wPara('Not calculated: no department or contact hours entered.'));
+    }
+    if (result.hourly) {
+        parts.push(wPara(`Hourly pay: ${formatMoney(result.hourly.amount)}${higherNote('hourly')}`, 'Heading2'));
+        result.hourly.lines.forEach(l => parts.push(wPara(`${l.text} = ${formatMoney(l.amount)}`)));
+        parts.push(wPara(`${STATUS_NAMES[f.status]} rates, ${WEEKS_PER_QUARTER}-week quarter.`, 'Small'));
+    } else {
+        parts.push(wPara('Hourly pay', 'Heading2'), wPara('Not calculated: no status or lecture, lab or final-exam hours entered.'));
+    }
+
+    const growth = growthModel(f, result);
+    if (growth) {
+        parts.push(wPara('How your pay grows', 'Heading2'), wPara(growthSentence(growth)));
+    }
+
+    const whatIf = whatIfRows(f, result);
+    if (whatIf.length) {
+        parts.push(wPara('What one more would add', 'Heading2'));
+        whatIf.forEach(row => parts.push(wPara(
+            wRun(`${row.label}: `) + wRun(gainText(row.gain), true) + wRun(`. ${whatIfDetail(row)}`))));
+        if (whatIfFootnote(result)) {
+            parts.push(wPara(whatIfFootnote(result), 'Small'));
+        }
+    }
+
+    parts.push(wPara(
+        wRun('This is an estimate. Your contract and Clark College payroll determine what you are actually paid. Rates are from the ') +
+        `<w:hyperlink r:id="rIdContract"><w:r><w:rPr><w:rStyle w:val="Hyperlink"/></w:rPr><w:t xml:space="preserve">2025–2027 faculty contract</w:t></w:r></w:hyperlink>` +
+        wRun(` (${contractUrl}).`), 'Small'));
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+<w:body>${parts.join('')}<w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1080" w:right="1440" w:bottom="1080" w:left="1440" w:header="720" w:footer="720" w:gutter="0"/></w:sectPr></w:body>
+</w:document>`;
+}
+
+// CRC-32, which the zip format needs for each file
+const CRC_TABLE = Array.from({ length: 256 }, (_, n) => {
+    let c = n;
+    for (let k = 0; k < 8; k++) {
+        c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1;
+    }
+    return c >>> 0;
+});
+function crc32(bytes) {
+    let c = 0xFFFFFFFF;
+    for (const b of bytes) {
+        c = CRC_TABLE[(c ^ b) & 0xFF] ^ (c >>> 8);
+    }
+    return (c ^ 0xFFFFFFFF) >>> 0;
+}
+
+// Packs { 'path/name.xml': 'text', ... } into an uncompressed zip (Uint8Array)
+function makeZip(files) {
+    const enc = new TextEncoder();
+    const now = new Date();
+    const dosTime = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+    const dosDate = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate();
+    const local = [];
+    const central = [];
+    let offset = 0;
+    for (const [name, text] of Object.entries(files)) {
+        const nameBytes = enc.encode(name);
+        const data = enc.encode(text);
+        const crc = crc32(data);
+        const header = new DataView(new ArrayBuffer(30));
+        header.setUint32(0, 0x04034b50, true);  // local file header
+        header.setUint16(4, 20, true);          // version needed
+        header.setUint16(8, 0, true);           // stored (no compression)
+        header.setUint16(10, dosTime, true);
+        header.setUint16(12, dosDate, true);
+        header.setUint32(14, crc, true);
+        header.setUint32(18, data.length, true);
+        header.setUint32(22, data.length, true);
+        header.setUint16(26, nameBytes.length, true);
+        local.push(new Uint8Array(header.buffer), nameBytes, data);
+
+        const entry = new DataView(new ArrayBuffer(46));
+        entry.setUint32(0, 0x02014b50, true);   // central directory entry
+        entry.setUint16(4, 20, true);
+        entry.setUint16(6, 20, true);
+        entry.setUint16(12, dosTime, true);
+        entry.setUint16(14, dosDate, true);
+        entry.setUint32(16, crc, true);
+        entry.setUint32(20, data.length, true);
+        entry.setUint32(24, data.length, true);
+        entry.setUint16(28, nameBytes.length, true);
+        entry.setUint32(42, offset, true);
+        central.push(new Uint8Array(entry.buffer), nameBytes);
+        offset += 30 + nameBytes.length + data.length;
+    }
+    const centralSize = central.reduce((n, part) => n + part.length, 0);
+    const end = new DataView(new ArrayBuffer(22));
+    end.setUint32(0, 0x06054b50, true);         // end of central directory
+    end.setUint16(8, central.length / 2, true);
+    end.setUint16(10, central.length / 2, true);
+    end.setUint32(12, centralSize, true);
+    end.setUint32(16, offset, true);
+    const parts = [...local, ...central, new Uint8Array(end.buffer)];
+    const out = new Uint8Array(parts.reduce((n, part) => n + part.length, 0));
+    let pos = 0;
+    for (const part of parts) {
+        out.set(part, pos);
+        pos += part.length;
+    }
+    return out;
+}
+
+// Everything that goes inside the .docx, as { path: xml }
+function estimateDocxFiles() {
+    const f = readForm();
+    const result = calculate(f);
+    const contractUrl = document.querySelector('.results-disclaimer a').href;
+    const rel = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+    return {
+        '[Content_Types].xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+<Default Extension="xml" ContentType="application/xml"/>
+<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+<Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/>
+</Types>`,
+        '_rels/.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rId1" Type="${rel}/officeDocument" Target="word/document.xml"/>
+<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/>
+</Relationships>`,
+        'docProps/core.xml': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+<dc:title>Adjunct pay estimate</dc:title><dc:creator>Clark College Adjunct Pay Estimator</dc:creator><dc:language>en-US</dc:language>
+<dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().replace(/\.\d+Z$/, 'Z')}</dcterms:created>
+</cp:coreProperties>`,
+        'word/_rels/document.xml.rels': `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+<Relationship Id="rIdStyles" Type="${rel}/styles" Target="styles.xml"/>
+<Relationship Id="rIdContract" Type="${rel}/hyperlink" Target="${xmlText(contractUrl)}" TargetMode="External"/>
+</Relationships>`,
+        'word/styles.xml': WORD_STYLES,
+        'word/document.xml': estimateDocumentXml(f, result, contractUrl)
+    };
+}
+
+// e.g. "adjunct-pay-estimate-2026-12-04.docx"
+function docxFileName() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `adjunct-pay-estimate-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.docx`;
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('wordBtn').addEventListener('click', () => {
+        if (!headline(calculate(readForm()))) {
+            return; // the button is hidden until there's an estimate anyway
+        }
+        const blob = new Blob([makeZip(estimateDocxFiles())],
+            { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = docxFileName();
+        document.body.append(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(link.href), 10000);
     });
 });

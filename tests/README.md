@@ -10,8 +10,9 @@ on your own computer too.
 | File | What it covers |
 |---|---|
 | `calculations.spec.js` | Parity pay, hourly pay and which one wins, using amounts worked out by hand from the contract. Also checks the rates table people **see** matches the rates the calculator **uses**. |
-| `accessibility.spec.js` | WCAG 2.2 AA with axe (desktop, phone, the install dialog, the index.html fallback), 320px reflow with extra text spacing, and that the fixed buttons never cover the footer buttons. |
-| `features.spec.js` | index.html forwarding, the "estimate" note and contract link, the install dialog's keyboard behaviour, and the Report a Bug email. (No real email is ever opened.) |
+| `accessibility.spec.js` | WCAG 2.2 AA with axe (desktop, phone, the install dialog, the index.html fallback), 320px reflow with extra text spacing, with every "What's this?" definition open, and that the fixed buttons never cover the definitions, the buttons under the results or the footer buttons. |
+| `features.spec.js` | index.html forwarding, the "estimate" note and contract link, the install dialog's keyboard behaviour, the Report a Bug email (no real email is ever opened), the print / PDF layout, and the Word document download. |
+| `insights.spec.js` | The "How your pay grows" chart and its table, "What one more would add" (including when one more would switch which method pays more), the shareable link (address bar, opening a link, Copy link and its fallback, the share menu on phones), and the "What's this?" definitions, including that the Step A example matches `qtr_pay`. |
 | `offline.spec.js` | The app still loads and calculates after the network is cut. |
 | `release.spec.js` | The version number matches in all four places, and every file the service worker saves for offline use exists. |
 

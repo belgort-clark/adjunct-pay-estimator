@@ -1075,6 +1075,19 @@ footer {
     color: var(--muted);
 }
 
+/* Accessibility statement above the credits */
+.footer-a11y {
+    max-width: 36rem;
+    margin: 0 auto 1.5rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid var(--line);
+    text-wrap: pretty;
+}
+
+.footer-a11y a {
+    color: var(--ink);
+}
+
 footer a.text-dark {
     color: var(--ink) !important;
 }
@@ -1347,5 +1360,440 @@ footer .btn-outline-secondary:hover {
     .scroll-to-top:hover,
     .btn-reset-small:hover svg {
         transform: none;
+    }
+}
+
+/* ========== "WHAT'S THIS?" DEFINITIONS ==========
+   Plain-language explanations that open in place (<details>), so the form
+   stays short for people who already know the terms. */
+.define {
+    margin-top: 0.75rem;
+    font-size: 0.95rem;
+}
+
+.define summary {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    /* at least 24px tall to tap (WCAG 2.5.8) */
+    min-height: 24px;
+    color: var(--navy-2);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    list-style: none;
+}
+
+.define summary::-webkit-details-marker {
+    display: none;
+}
+
+/* Arrow: points right when closed, down when open */
+.define summary::before {
+    content: "";
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: rotate(-45deg);
+}
+
+.define[open] summary::before {
+    transform: rotate(45deg);
+}
+
+.define summary:hover {
+    color: var(--navy);
+}
+
+.define summary:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+.define-body {
+    margin-top: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-left: 3px solid var(--navy-2);
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    background: var(--subtle-bg);
+    line-height: 1.55;
+}
+
+.define-body p,
+.define-body dl {
+    margin: 0 0 0.5rem;
+}
+
+.define-body> :last-child {
+    margin-bottom: 0;
+}
+
+.define-body dt {
+    font-weight: 700;
+}
+
+.define-body dd {
+    margin: 0 0 0.4rem;
+}
+
+/* ========== WHAT ONE MORE WOULD ADD ========== */
+.whatif {
+    margin-top: 1rem;
+}
+
+.whatif h3 {
+    margin-bottom: 0.4rem;
+}
+
+/* On a narrow card the label wraps, rather than pushing the amount onto a
+   line of its own */
+.whatif .math li>span:first-child {
+    flex: 1 1 8rem;
+}
+
+/* "New estimate: …" goes on its own line under the row */
+.whatif-note {
+    flex-basis: 100%;
+}
+
+/* ========== HOW YOUR PAY GROWS (chart) ========== */
+.growth {
+    margin-top: 1rem;
+}
+
+.growth-sentence {
+    margin: 0.35rem 0 0.6rem;
+    font-size: 0.95rem;
+}
+
+.growth-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    margin: 0 0 0.25rem;
+    padding: 0;
+    list-style: none;
+    font-size: 0.85rem;
+    color: var(--ink);
+}
+
+.growth-legend li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+/* Little line samples matching the chart: solid green, dashed navy */
+.growth-swatch {
+    width: 1.6rem;
+    border-top: 3px solid var(--green);
+}
+
+.growth-swatch-hourly {
+    border-top: 3px dashed var(--navy-2);
+}
+
+.growth-plot svg {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.growth-plot text {
+    font-family: inherit;
+    font-size: 12px;
+    fill: var(--muted);
+}
+
+.growth-grid {
+    stroke: var(--line);
+    stroke-width: 1;
+}
+
+.growth-parity {
+    stroke: var(--green);
+    stroke-width: 3;
+    stroke-linecap: round;
+}
+
+.growth-hourly {
+    stroke: var(--navy-2);
+    stroke-width: 3;
+    stroke-dasharray: 7 5;
+}
+
+.growth-you {
+    stroke: var(--muted);
+    stroke-width: 1.5;
+    stroke-dasharray: 2 3;
+}
+
+.growth-plot .growth-you-label {
+    font-weight: 700;
+    fill: var(--ink);
+}
+
+.growth-dot-parity,
+.growth-dot-hourly {
+    stroke: #fff;
+    stroke-width: 2;
+}
+
+.growth-dot-parity {
+    fill: var(--green);
+}
+
+.growth-dot-hourly {
+    fill: var(--navy-2);
+}
+
+.growth-axis {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+}
+
+.growth-table {
+    width: 100%;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.growth .define-body {
+    padding: 0.5rem 0.5rem;
+}
+
+.growth-table th,
+.growth-table td {
+    padding: 0.2rem 0.3rem;
+    text-align: right;
+}
+
+.growth-table thead th {
+    vertical-align: bottom;
+}
+
+.growth-table tbody th {
+    font-weight: 400;
+}
+
+.growth-table tr.is-you {
+    font-weight: 700;
+}
+
+.growth-table tr.is-you th {
+    font-weight: 700;
+}
+
+/* ========== COPY LINK ========== */
+.share-status {
+    flex-basis: 100%;
+    margin: 0;
+    color: var(--green);
+    font-weight: 700;
+}
+
+.share-fallback {
+    flex-basis: 100%;
+}
+
+.share-fallback label {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-weight: 700;
+}
+
+.share-fallback input {
+    width: 100%;
+    padding: 0.5rem 0.75rem;
+    border: 2px solid var(--control-border);
+    border-radius: var(--radius-sm);
+    font: inherit;
+    font-size: 0.9rem;
+}
+
+/* ========== PRINT / SAVE AS PDF ========== */
+/* "Print or save as PDF" and "Save as Word document" under the results */
+.results-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+}
+
+.btn-print {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1.1rem;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    background: #fff;
+    color: var(--navy);
+    font: inherit;
+    font-weight: 700;
+}
+
+.btn-print:hover {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: #fff;
+}
+
+/* Only exists on paper (see the @media print rules below) */
+.print-only {
+    display: none;
+}
+
+/* What gets printed: a one-page summary with the person's entries, the
+   estimate and the math, in black on white. Everything else is hidden. */
+@media print {
+    @page {
+        margin: 1.5cm;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+        color: #000;
+        font-size: 11pt;
+    }
+
+    /* min-height: 100vh on screen would push a blank second page */
+    body {
+        min-height: 0;
+        padding: 0 !important;
+    }
+
+    .hero,
+    .info-card,
+    #calculator-form,
+    .tools,
+    footer,
+    .results-bar,
+    .scroll-to-top,
+    .install-modal,
+    .results-actions,
+    .results-bars {
+        display: none !important;
+    }
+
+    .print-only {
+        display: block;
+    }
+
+    .main {
+        margin-top: 0;
+    }
+
+    .calculator>div {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+
+    .results-panel {
+        position: static;
+        padding: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    .print-title {
+        margin: 0;
+        font-size: 18pt;
+        font-weight: 700;
+    }
+
+    .print-meta {
+        margin: 0.25rem 0 1rem;
+        color: #333;
+        font-size: 9.5pt;
+    }
+
+    .print-heading {
+        margin: 0 0 0.35rem;
+        font-size: 12pt;
+        font-weight: 700;
+    }
+
+    .print-entries {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.15rem 1.5rem;
+        margin: 0 0 1.25rem;
+    }
+
+    .print-entries dt {
+        font-weight: 700;
+    }
+
+    .print-entries dd {
+        margin: 0;
+    }
+
+    /* Two pairs per line, so the page still fits on one sheet */
+    .print-entries {
+        grid-template-columns: max-content 1fr max-content 1fr;
+    }
+
+    .method-grid {
+        margin-top: 0.75rem;
+    }
+
+    .method-card {
+        padding: 0.6rem 1rem;
+    }
+
+    .math li {
+        padding: 0.25rem 0;
+    }
+
+    /* The chart is for the screen; the Word document has its summary */
+    .growth {
+        display: none !important;
+    }
+
+    /* "What one more would add": the note sits beside the row on paper */
+    .whatif {
+        margin-top: 0.75rem;
+    }
+
+    .whatif-note {
+        flex-basis: auto;
+    }
+
+    .results-hero {
+        border: 2px solid #000;
+        background: #fff !important;
+        color: #000 !important;
+        animation: none !important;
+    }
+
+    .results-hero * {
+        color: #000 !important;
+    }
+
+    .method-card {
+        box-shadow: none !important;
+        break-inside: avoid;
+    }
+
+    /* The "Higher" tag is white on green on screen; backgrounds don't print */
+    .badge-higher {
+        border: 1px solid #000;
+        background: #fff !important;
+        color: #000 !important;
+    }
+
+    /* Paper can't be clicked, so print where the contract link goes */
+    .results-disclaimer a::after {
+        content: " (" attr(href) ")";
+        word-break: break-all;
     }
 }

@@ -15,11 +15,29 @@ rates.
   type.
 - **Shows its work:** every line of the calculation is listed, so faculty can
   check it against the contract.
+- **How your pay grows:** a chart of parity and hourly pay at every load up
+  to a full one, with a "You" marker and a one-line takeaway (for example,
+  "hourly pay is higher up to 2 contact hours a week"). It can also be shown
+  as a table, which is what screen readers use.
+- **What one more would add:** how the estimate would change with one more
+  lecture hour, lab hour or final exam, including when that would switch
+  which method pays more.
+- **Shareable link:** the entries are kept in the page address, so a
+  bookmark or a copied link brings the same estimate back. "Copy link to
+  this estimate" copies it; on phones it opens the phone's share menu.
+- **Plain-language definitions:** "What's this?" notes explain full load,
+  contact hours, each status, lecture versus lab, and how parity pay is
+  worked out, in words taken from the contract.
+- **Print, save as PDF or save as a Word document:** a one-page summary of
+  the entries, the estimate and the math, to keep or to check against a
+  paycheck. The Word file is built in the browser, with no add-ons.
 - **Works offline:** it can be installed on a phone or computer like an app
   (see [INSTALL.md](INSTALL.md)).
 - **Accessible:** built to meet WCAG 2.2 AA, and checked automatically on every
   change.
-- **Private:** nothing anyone enters leaves their device.
+- **Private:** nothing anyone enters is stored or sent anywhere. The entries
+  live only in the page address, and are shared only if someone shares the
+  link.
 
 The result is an estimate. The faculty contract and Clark College payroll
 determine what anyone is actually paid.
@@ -70,6 +88,8 @@ The steps are in the comment at the top of `js/script.js`. In short:
    `js/script.js`.
 2. Change the rates table in `pay.html` to match. The page shows one copy of
    the rates and calculates with the other, and a test checks they agree.
+   Also update the Step A figures in "How is parity pay worked out?" in
+   `pay.html`; a test checks those against `qtr_pay` too.
 3. Update any department full loads in `pay.html`.
 4. Release a new version (below) and update the expected amounts in
    `tests/calculations.spec.js`.
@@ -88,7 +108,7 @@ Then run the tests. One of them fails if the four don't match.
 
 ## Tests
 
-25 browser tests cover the pay math, WCAG 2.2 AA (with axe), working offline,
+51 browser tests cover the pay math, WCAG 2.2 AA (with axe), working offline,
 and the release checklist above. They run on GitHub after every push; the
 badge at the top shows the latest result. To run them yourself (needs Node.js
 and Google Chrome):

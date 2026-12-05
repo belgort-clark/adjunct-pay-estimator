@@ -24,6 +24,8 @@ for (const [name, viewport] of [['desktop', { width: 1280, height: 900 }], ['pho
         test('filled-in form has no WCAG violations', async ({ page }) => {
             await page.goto('/pay.html');
             await fillForm(page, { dept: 'ACCT', hours: 5, status: 'adjunct', lecture: 3, lab: 2, final: 1 });
+            // Open every "What's this?" definition so axe checks those too
+            await page.$$eval('details', all => all.forEach(d => { d.open = true; }));
             await expectNoAxeViolations(page);
         });
 
@@ -59,18 +61,20 @@ test('320px wide with extra text spacing: no sideways scrolling', async ({ page 
         content: '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important; } p { margin-bottom: 2em !important; }'
     });
     await fillForm(page, { dept: 'ACCT', hours: 5, status: 'associate', lecture: 3, lab: 2, final: 1 });
+    await page.$$eval('details', all => all.forEach(d => { d.open = true; }));
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, 'pixels of sideways scrolling').toBeLessThanOrEqual(0);
 });
 
 // WCAG 2.4.11 Focus Not Obscured: the fixed scroll-to-top button and the
-// phone results bar must never cover the links and buttons near the bottom
-// of the page when they have focus.
-test('links and buttons near the bottom are not covered on a phone', async ({ page }) => {
+// phone results bar must never cover the "What's this?" definitions, the
+// buttons under the results, or the links and buttons near the bottom of the
+// page when they have focus.
+test('links and buttons are not covered on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/pay.html');
     await fillForm(page, { dept: 'ACCT', hours: 5 });
-    const targets = await page.$$eval('.tools a, footer a, footer button', els => els.map((el, i) => {
+    const targets = await page.$$eval('.define summary, .results-actions button, .tools a, footer a, footer button', els => els.map((el, i) => {
         el.dataset.focusCheck = i;
         return i;
     }));

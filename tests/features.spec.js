@@ -87,7 +87,77 @@ test('More tools screenshots load and have alt text', async ({ page }) => {
     expect(await shots.count()).toBe(await page.locator('li.tool').count());
     for (const shot of await shots.all()) {
         await shot.scrollIntoViewIfNeeded();
-        await expect(shot).toHaveAttribute('alt', /^.{20,}$/);
+        // WAVE flags alt text over 100 characters as "long alternative text"
+        const alt = await shot.getAttribute('alt');
+        expect(alt.length, `alt text: "${alt}"`).toBeGreaterThanOrEqual(20);
+        expect(alt.length, `alt text: "${alt}"`).toBeLessThanOrEqual(100);
         await expect.poll(() => shot.evaluate(img => img.complete && img.naturalWidth)).toBeGreaterThan(0);
     }
+});
+
+test('footer has the accessibility statement linking to WCAG 2.2', async ({ page }) => {
+    await page.goto('/pay.html');
+    const statement = page.locator('footer .footer-a11y');
+    await expect(statement).toContainText('WCAG) 2.2, level AA');
+    await expect(statement.getByRole('link', { name: /WCAG\) 2\.2/ })).toHaveAttribute('href', 'https://www.w3.org/TR/WCAG22/');
+});
+
+test('Print or save as PDF appears with an estimate and opens the print dialog', async ({ page }) => {
+    await page.goto('/pay.html');
+    const button = page.getByRole('button', { name: 'Print or save as PDF' });
+    await expect(button, 'hidden until there is an estimate').toBeHidden();
+    await page.selectOption('#dept', { label: 'ACCT' });
+    await page.fill('#hours', '5');
+    await expect(button).toBeVisible();
+    // Swap window.print for a flag, so no real print dialog opens
+    await page.evaluate(() => { window.print = () => { window.printed = true; }; });
+    await button.click();
+    expect(await page.evaluate(() => window.printed)).toBe(true);
+});
+
+test('printed page shows only the entries, the estimate and the math', async ({ page }) => {
+    await page.goto('/pay.html');
+    await page.selectOption('#dept', { label: 'ACCT' });
+    await page.fill('#hours', '5');
+    await page.click('label[for="status-adjunct"]');
+    await page.fill('#lecture', '3');
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')));
+    await page.emulateMedia({ media: 'print' });
+
+    const summary = page.locator('#print-summary');
+    await expect(summary).toBeVisible();
+    await expect(summary).toContainText('ACCT (full load: 15 contact hours)');
+    await expect(summary).toContainText('Adjunct');
+    await expect(page.locator('#results-amount')).toHaveText('$6,622.00');
+    await expect(page.locator('.results-disclaimer')).toBeVisible();
+    for (const hidden of ['.hero', '#calculator-form', '.tools', 'footer', '#printBtn']) {
+        await expect(page.locator(hidden), `${hidden} is left off the printout`).toBeHidden();
+    }
+});
+
+test('Save as Word document downloads a .docx with the entries and estimate', async ({ page }) => {
+    await page.goto('/pay.html');
+    const button = page.getByRole('button', { name: 'Save as Word document' });
+    await expect(button, 'hidden until there is an estimate').toBeHidden();
+    await page.selectOption('#dept', { label: 'ACCT' });
+    await page.fill('#hours', '5');
+    await page.click('label[for="status-adjunct"]');
+    await page.fill('#lecture', '3');
+    await page.fill('#lab', '2');
+    await page.fill('#final', '1');
+
+    const [download] = await Promise.all([page.waitForEvent('download'), button.click()]);
+    expect(download.suggestedFilename()).toMatch(/^adjunct-pay-estimate-\d{4}-\d{2}-\d{2}\.docx$/);
+    const bytes = require('fs').readFileSync(await download.path());
+    // A .docx is a zip; the files inside are stored uncompressed, so the text can be read directly
+    expect(bytes.subarray(0, 4).toString('hex'), 'zip signature').toBe('504b0304');
+    const text = bytes.toString('utf8');
+    for (const part of ['[Content_Types].xml', 'word/document.xml', 'word/styles.xml', 'docProps/core.xml']) {
+        expect(text, `contains ${part}`).toContain(part);
+    }
+    expect(text).toContain('ACCT (full load: 15 contact hours)');
+    expect(text).toContain('$6,622.00');
+    expect(text).toContain('Parity pay: $6,622.00 (higher)');
+    expect(text).toContain('3 lecture hrs × 10 wks × $85.48 = $2,564.40');
+    expect(text).toContain('<w:tblHeader/>');
 });
