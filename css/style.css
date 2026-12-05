@@ -145,6 +145,15 @@ a:focus-visible {
     font-size: 1.1rem;
     line-height: 1.5;
     color: #e2e8f0;
+    /* On narrow phones, where a sentence has to wrap, avoid leaving one word
+       alone on the last line */
+    text-wrap: pretty;
+}
+
+/* Each sentence starts its own line, so the subtitle reads as two lines
+   instead of leaving "of the two." on its own */
+.hero-subtitle span {
+    display: block;
 }
 
 
