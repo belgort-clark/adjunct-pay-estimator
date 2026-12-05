@@ -1,5 +1,5 @@
-// "What one more would add", the shareable link, and the "What's this?"
-// definitions.
+// "What one more would add", the shareable link, the remembered department,
+// and the "What's this?" definitions.
 const { test, expect } = require('@playwright/test');
 const { fillForm, summary } = require('./helpers');
 
@@ -133,6 +133,39 @@ test.describe('Shareable link', () => {
     });
 });
 
+test.describe('Remembered department', () => {
+    test('the department picked is chosen again on the next visit', async ({ page }) => {
+        await page.goto('/pay.html');
+        // DH shares its full load with ART Studio, so this also checks the
+        // right one comes back
+        await fillForm(page, { dept: 'DH', hours: 8 });
+        await page.goto('/pay.html'); // a fresh visit, with nothing in the address
+        await expect(page.locator('#dept option:checked')).toHaveText('DH');
+        await expect(page.locator('#hours')).toHaveValue('0'); // only the department
+        await expect(page).toHaveURL(/\/pay\.html\?dept=DH$/);
+        // Nothing but the department's name is saved
+        const saved = await page.evaluate(() => ({ ...localStorage }));
+        expect(saved).toEqual({ dept: 'DH' });
+    });
+
+    test('a link\'s department wins, and doesn\'t replace the saved one', async ({ page }) => {
+        await page.goto('/pay.html');
+        await fillForm(page, { dept: 'ACCT' });
+        await page.goto('/pay.html?dept=DH&hours=8');
+        await expect(page.locator('#dept option:checked')).toHaveText('DH');
+        await page.goto('/pay.html');
+        await expect(page.locator('#dept option:checked')).toHaveText('ACCT');
+    });
+
+    test('Reset Form forgets it', async ({ page }) => {
+        await page.goto('/pay.html');
+        await fillForm(page, { dept: 'ACCT' });
+        await page.click('#resetBtn');
+        await page.goto('/pay.html');
+        await expect(page.locator('#dept')).toHaveValue('-');
+    });
+});
+
 test.describe('What\'s this? definitions', () => {
     const SUMMARIES = [
         'How is parity pay worked out?',
@@ -163,12 +196,12 @@ test.describe('What\'s this? definitions', () => {
         const dollars = n => n.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
         const annual = Number((await page.locator('#step-a-annual').textContent()).replace(/[$,]/g, ''));
         expect(Math.round(annual / 3 * 0.72), 'Step A ÷ 3 × 72%').toBe(qtrPay);
-        // Every copy on the page (the note and the glossary) agrees
+        // Every copy on the page (the intro, the note and the glossary) agrees
         for (const text of await page.locator('[data-step-a]').allTextContents()) {
             expect(text, 'Step A').toBe(dollars(annual));
         }
         const quarterCopies = page.locator('[data-qtr-pay]');
-        await expect(quarterCopies).toHaveCount(2);
+        await expect(quarterCopies).toHaveCount(3);
         for (const text of await quarterCopies.allTextContents()) {
             expect(text, 'full-load quarterly pay').toBe(dollars(qtrPay));
         }

@@ -101,11 +101,16 @@ test('320px wide with extra text spacing: no sideways scrolling', async ({ page 
 // phone results bar must never cover the "What's this?" definitions, the
 // buttons under the results, or the links and buttons near the bottom of the
 // page when they have focus.
-test('links and buttons are not covered on a phone', async ({ page }) => {
+for (const filled of [false, true]) test(`nothing you can tab to is covered on a phone (${filled ? 'filled-in' : 'empty'} form)`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/pay.html');
-    await fillForm(page, { dept: 'ACCT', hours: 5 });
-    const targets = await page.$$eval('.define summary, .results-actions button, .tools a, footer a, footer button', els => els.map((el, i) => {
+    if (filled) {
+        await fillForm(page, { dept: 'ACCT', hours: 5 });
+    } else {
+        // Scrolled down far enough for the "Back to top" button to show
+        await page.evaluate(() => window.scrollTo(0, 400));
+    }
+    const targets = await page.$$eval('a[href], button:not([hidden]), input:not([type="hidden"]), select, summary', els => els.filter(el => el.offsetParent !== null && !el.closest('.install-modal') && el.id !== 'scrollTopBtn' && el.id !== 'resultsBar').map((el, i) => {
         el.dataset.focusCheck = i;
         return i;
     }));
@@ -121,7 +126,8 @@ test('links and buttons are not covered on a phone', async ({ page }) => {
             };
             return { scrollTop: overlaps(document.getElementById('scrollTopBtn')), resultsBar: overlaps(document.getElementById('resultsBar')) };
         }, id);
-        const label = await page.locator(id).innerText();
+        // The − and + buttons have no text, only an aria-label
+        const label = await page.locator(id).evaluate(el => el.getAttribute('aria-label') || el.innerText || el.id);
         expect(covered, `"${label.trim()}" covered by`).toEqual({ scrollTop: false, resultsBar: false });
     }
 });

@@ -65,7 +65,7 @@
         rel="stylesheet"
         integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
         crossorigin="anonymous">
-    <link rel="stylesheet" href="css/style.css?version=3.18">
+    <link rel="stylesheet" href="css/style.css?version=3.19">
     <!-- Light or dark mode, chosen before anything is drawn so the page never
          flashes the wrong colors: the person's saved choice, or else their
          device setting. The switch itself is in js/script.js. -->
@@ -125,26 +125,28 @@
             <h2 class="section-title" id="info-title">How your pay is calculated
             </h2>
             <div class="info-copy">
-                <p>Part-time and moonlighting faculty can use
-                    the calculator below to compute your compensation. For
-                    most part-time faculty, your compensation is <strong>72
-                        percent
-                        of step A per FTE</strong> (parity pay).</p>
-
-                <p>Moonlighting full-time faculty and part-time
-                    professors for which the <strong>parity-pay
-                        method</strong> does not yet
-                    result in a salary increase that exceeds the
-                    <strong>hourly rate</strong>
-                    will receive the <strong>hourly pay rate</strong>.
-                </p>
-
-                <p>Below, you can compute your compensation
-                    using each method of payment - <strong>parity
-                        pay</strong> & <strong>hourly pay</strong>.
-                    The <strong>higher of the two</strong> is how much
-                    you'll be compensated.
-                </p>
+                <p>Part-time faculty are paid the higher of two amounts each
+                    quarter:</p>
+                <!-- The two methods side by side (stacked on phones). A <dl>,
+                     not headings or bold paragraphs: each is a term and what
+                     it means, and WAVE flags short bold paragraphs as
+                     "possible headings". The $19,866 is marked data-qtr-pay
+                     so a test checks it against qtr_pay in script.js. -->
+                <dl class="pay-methods">
+                    <div class="pay-method">
+                        <dt>Parity pay</dt>
+                        <dd>Your share of a full load. Teach 10 of 15 contact
+                            hours and you get 10/15 of <span
+                                data-qtr-pay>$19,866</span>.</dd>
+                    </div>
+                    <div class="pay-method">
+                        <dt>Hourly pay</dt>
+                        <dd>Your hours &times; the rates below: lecture and lab
+                            hours for 10 weeks, plus a flat rate for each final
+                            exam.</dd>
+                    </div>
+                </dl>
+                <p>Moonlighting full-time faculty are paid hourly pay only.</p>
                 <p>New to terms like parity, Step A or FTE? <a
                         href="#glossary-title">See what they mean</a>.</p>
             </div>
@@ -976,7 +978,7 @@
             College Computer
             Technology
             Department<br>
-            <br>Version 3.18 - December 4, 2026
+            <br>Version 3.19 - December 4, 2026
             <br>
             <span class="footer-actions">
                 <button id="installHelp"
@@ -1151,7 +1153,7 @@
         </div>
     </div>
 
-    <script src="js/script.js?version=3.18"></script>
+    <script src="js/script.js?version=3.19"></script>
 
     <!-- Service Worker Registration for PWA -->
     <script>

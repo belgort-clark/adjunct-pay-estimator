@@ -31,6 +31,8 @@ rates.
 - **Glossary:** "What the terms mean" defines all the contract vocabulary
   (adjunct, affiliate, FTE, Step A, Other Assignment rate and more) in one
   place.
+- **Remembers the department:** the department picked is already chosen on
+  the next visit (saved on that device only). Reset Form forgets it.
 - **Light and dark mode:** matches the device's setting, with a "Dark mode"
   switch that's remembered. Printouts are always black on white.
 - **Print, save as PDF or save as a Word document:** a one-page summary of
@@ -40,9 +42,10 @@ rates.
   (see [INSTALL.md](INSTALL.md)).
 - **Accessible:** built to meet WCAG 2.2 AA, and checked automatically on every
   change.
-- **Private:** nothing anyone enters is stored or sent anywhere. The entries
-  live only in the page address, and are shared only if someone shares the
-  link.
+- **Private:** nothing anyone enters is sent anywhere. The entries live only
+  in the page address, and are shared only if someone shares the link. The
+  only things saved are the department and the light / dark choice, on the
+  device itself.
 
 The result is an estimate. The faculty contract and Clark College payroll
 determine what anyone is actually paid.
@@ -93,9 +96,10 @@ The steps are in the comment at the top of `js/script.js`. In short:
    `js/script.js`.
 2. Change the rates table in `pay.html` to match. The page shows one copy of
    the rates and calculates with the other, and a test checks they agree.
-   Also update the Step A and full-load figures in "How is parity pay
-   worked out?" and the glossary in `pay.html` (marked `data-step-a` and
-   `data-qtr-pay`); a test checks those against `qtr_pay` too.
+   Also update the Step A and full-load figures in the intro, "How is
+   parity pay worked out?" and the glossary in `pay.html` (marked
+   `data-step-a` and `data-qtr-pay`); a test checks those against `qtr_pay`
+   too.
 3. Update any department full loads in `pay.html`.
 4. Release a new version (below) and update the expected amounts in
    `tests/calculations.spec.js`.
@@ -114,9 +118,9 @@ Then run the tests. One of them fails if the four don't match.
 
 ## Tests
 
-62 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode (with axe), working offline,
-and the release checklist above. They run on GitHub after every push; the
-badge at the top shows the latest result. To run them yourself (needs Node.js
+67 browser tests cover the pay math, WCAG 2.2 AA in light and dark mode
+(with axe), working offline, and the release checklist above. They run on
+GitHub after every push; the badge at the top shows the latest result. To run them yourself (needs Node.js
 and Google Chrome):
 
 ```

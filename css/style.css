@@ -73,6 +73,8 @@
     --radius: 14px;
     --radius-sm: 10px;
     --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+    /* Fainter, for boxes inside a card (the intro boxes, the result cards) */
+    --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.05), 0 2px 8px rgba(15, 23, 42, 0.05);
     --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.15);
 
     /* Roles. Light and dark mode use the same names with different colors
@@ -212,6 +214,7 @@ a:focus-visible {
         --disabled: #5b6880;
         --pressed: #33425e;
         --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.3);
+        --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.25);
     }
 }
 
@@ -330,9 +333,43 @@ a:focus-visible {
 
 /* ========== HOW PAY WORKS + RATES ========== */
 .info-copy p {
+    /* Keeps lines to a comfortable reading length on wide screens */
+    max-width: 48rem;
     font-size: 1.05rem;
     line-height: 1.6;
     margin: 0 0 0.75rem;
+}
+
+/* Parity pay and hourly pay side by side, stacked when there isn't room.
+   min(16rem, 100%) stops them overflowing on very narrow screens. */
+.pay-methods {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+    gap: 0.75rem;
+    max-width: 48rem;
+    margin: 0 0 1rem;
+}
+
+/* Styled like the Parity pay and Hourly pay cards in the results */
+.pay-method {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow-soft);
+    padding: 0.85rem 1rem;
+}
+
+.pay-method dt {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--heading);
+    margin-bottom: 0.25rem;
+}
+
+.pay-method dd {
+    margin: 0;
+    font-size: 1.05rem;
+    line-height: 1.6;
 }
 
 .table-note {
@@ -919,6 +956,7 @@ a:focus-visible {
     border: 1px solid var(--line);
     border-radius: 12px;
     background: var(--surface);
+    box-shadow: var(--shadow-soft);
 }
 
 .method-card h3 {
@@ -1253,6 +1291,14 @@ footer .btn-outline-secondary:hover {
 }
 
 /* Scroll to Top Button */
+/* When Tab scrolls the page, stop above the "Back to top" button (30px
+   from the bottom + 50px tall) so it doesn't cover what has focus
+   (WCAG 2.4.11). With the phone results bar showing, the bigger gap under
+   "PHONE RESULTS BAR" applies instead. */
+html {
+    scroll-padding-bottom: 6rem;
+}
+
 .scroll-to-top {
     position: fixed;
     bottom: 30px;

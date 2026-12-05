@@ -47,8 +47,8 @@
  * LAYOUT OF THIS FILE
  *   Pay data → helpers → calculation → rendering (including "How your pay
  *   grows" and "What one more would add") → phone results bar →
- *   shareable link → light / dark mode → form events → scroll-to-top button →
- *   "Install as App" dialog →
+ *   shareable link → remembered department → light / dark mode →
+ *   form events → scroll-to-top button → "Install as App" dialog →
  *   "Report a Bug" button → print / save as PDF → save as Word document
  *
  * BUG REPORTS
@@ -795,7 +795,8 @@ resultsBar.addEventListener('click', () => {
 // The entries are kept in the page address, for example
 //   pay.html?dept=CTEC&hours=10&status=adjunct&lecture=6&lab=4
 // so a bookmark, a refresh or a shared link brings the same estimate back.
-// Nothing is stored anywhere: the address itself carries the entries.
+// The address itself carries the entries. (The department is also
+// remembered on this device; see REMEMBERED DEPARTMENT below.)
 // The department is saved by its name, not its full load, because several
 // departments share the same full load.
 
@@ -854,13 +855,9 @@ function syncAddressBar(f) {
 function applyLinkedEntries() {
     const params = new URLSearchParams(location.search);
     if (params.has('dept')) {
-        const dept = document.getElementById('dept');
-        const option = [...dept.options].find(o => o.value !== '-' && o.text === params.get('dept'));
-        if (option) {
-            // Not dept.value = …: that would pick the FIRST department with
-            // the same full load.
-            dept.selectedIndex = option.index;
-        }
+        selectDept(params.get('dept'));
+    } else {
+        selectDept(savedDept());
     }
     NUMBER_FIELDS.forEach(id => {
         if (params.has(id)) {
@@ -872,6 +869,16 @@ function applyLinkedEntries() {
     const status = params.get('status');
     if (Object.keys(STATUS_NAMES).includes(status)) {
         document.getElementById(`status-${status}`).checked = true;
+    }
+}
+
+// Picks a department by its name. Not dept.value = …: that would pick the
+// FIRST department with the same full load. An unknown name changes nothing.
+function selectDept(name) {
+    const dept = document.getElementById('dept');
+    const option = [...dept.options].find(o => o.value !== '-' && o.text === name);
+    if (option) {
+        dept.selectedIndex = option.index;
     }
 }
 
@@ -929,6 +936,35 @@ document.getElementById('copyLinkBtn').addEventListener('click', async () => {
     setTimeout(() => { shareStatus.textContent = message; }, 100);
 });
 
+// ========== REMEMBERED DEPARTMENT ==========
+// Most people pick the same department every time, so it's saved on this
+// device (in localStorage) and already chosen on their next visit. Only the
+// department's name is saved, never the hours, status or amounts, and it never
+// leaves the device. It's saved only when the person picks it from the list
+// (or clears it with Reset Form), not when it comes from a link, so opening a
+// colleague's link doesn't replace their own department. A link's department
+// wins over the saved one (see applyLinkedEntries above).
+function savedDept() {
+    try {
+        return localStorage.getItem('dept');
+    } catch (e) {
+        return null; // storage blocked (some private-browsing modes)
+    }
+}
+
+function rememberDept() {
+    const f = readForm();
+    try {
+        if (f.deptLoad === null) {
+            localStorage.removeItem('dept');
+        } else {
+            localStorage.setItem('dept', f.deptName);
+        }
+    } catch (e) {
+        // Can't save; it just won't be remembered
+    }
+}
+
 // ========== LIGHT / DARK MODE ==========
 // The inline script in pay.html's <head> has already picked the theme (so
 // the page doesn't flash). By default the page matches the device's light or
@@ -982,7 +1018,10 @@ deviceDark.addEventListener('change', e => {
 
 // ========== FORM EVENTS ==========
 
-document.getElementById('dept').addEventListener('change', update);
+document.getElementById('dept').addEventListener('change', () => {
+    rememberDept();
+    update();
+});
 document.querySelectorAll('input[name="status"]').forEach(radio => radio.addEventListener('change', update));
 
 // Number boxes: recalculate on every keystroke. When the person leaves the
@@ -1042,6 +1081,7 @@ document.getElementById('resetBtn').addEventListener('click', () => {
         syncStepperButtons(id);
     });
     document.querySelectorAll('input[name="status"]').forEach(radio => { radio.checked = false; });
+    rememberDept(); // forget the department too
     update();
 
     document.getElementById('calculator-form').scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
