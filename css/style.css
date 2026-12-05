@@ -916,9 +916,11 @@ body.has-results-bar .scroll-to-top {
 }
 
 /* ========== FOOTER ========== */
+/* The extra bottom padding keeps the footer buttons clear of the round
+   scroll-to-top button, which sits in the bottom-right corner on phones. */
 footer {
     margin-top: 4rem;
-    padding: 1rem 1rem 2rem;
+    padding: 1rem 1rem 6rem;
     text-align: center;
     color: var(--muted);
 }
@@ -927,7 +929,16 @@ footer a.text-dark {
     color: var(--ink) !important;
 }
 
-/* Install button: Bootstrap's gray is only 4.4:1 on this background */
+/* "Install as App" and "Report a Bug" sit side by side, and stack on narrow phones */
+footer .footer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+/* Footer buttons: Bootstrap's gray is only 4.4:1 on this background */
 footer .btn-outline-secondary {
     border-color: var(--control-border);
     border-radius: 999px;

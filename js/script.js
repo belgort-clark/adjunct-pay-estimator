@@ -42,7 +42,13 @@
  *
  * LAYOUT OF THIS FILE
  *   Pay data → helpers → calculation → rendering → phone results bar →
- *   form events → scroll-to-top button → "Install as App" dialog
+ *   form events → scroll-to-top button → "Install as App" dialog →
+ *   "Report a Bug" button
+ *
+ * BUG REPORTS
+ *   The "Report a Bug" button in the footer emails the address stored,
+ *   base64-encoded, in its data-to attribute in pay.html. The comment
+ *   above the button explains how to change it.
  */
 
 // ========== PAY DATA (update these each contract) ==========
@@ -688,5 +694,53 @@ document.addEventListener('DOMContentLoaded', () => {
         } else if (e.key === 'Tab') {
             trapFocus(e);
         }
+    });
+});
+
+// ========== "REPORT A BUG" BUTTON ==========
+// Opens the person's email app with a bug report addressed to me. The email
+// body is filled in with what I need to reproduce a problem: the app version,
+// the browser and screen, and what the person had entered. They see all of it
+// in their email app and can edit or delete anything before sending.
+//
+// The address isn't written anywhere in the page. It's base64-encoded in the
+// button's data-to attribute (see pay.html) and only decoded here, when the
+// button is clicked, so bots that harvest email addresses from web pages
+// don't find it.
+document.addEventListener('DOMContentLoaded', () => {
+    const reportBug = document.getElementById('reportBug');
+
+    reportBug.addEventListener('click', () => {
+        let to;
+        try {
+            to = atob(reportBug.dataset.to);
+        } catch (err) {
+            console.warn('Report a Bug: data-to in pay.html is not a base64-encoded address.');
+            return;
+        }
+        const f = readForm();
+        const version = (document.querySelector('footer').textContent.match(/Version [^\n]+/) || ['Version unknown'])[0].trim();
+        const installed = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        const body = [
+            'What happened?',
+            '',
+            '',
+            'What did you expect to happen?',
+            '',
+            '',
+            '----',
+            'Details to help track it down (feel free to edit):',
+            `App: ${version}`,
+            `Page: ${location.href}`,
+            `Browser: ${navigator.userAgent}`,
+            `Screen: ${window.innerWidth} x ${window.innerHeight}`,
+            `Installed as an app: ${installed ? 'yes' : 'no'}`,
+            `Department: ${f.deptLoad === null ? 'not chosen' : `${f.deptName} (full load ${f.deptLoad})`}`,
+            `Contact hours: ${f.hours}`,
+            `Status: ${f.status === '-' ? 'not chosen' : f.status}`,
+            `Lecture hours/week: ${f.lecture}, Lab hours/week: ${f.lab}, Final exams: ${f.final}`
+        ].join('\r\n');
+        const subject = `Adjunct Pay Estimator bug report (${version.split(' - ')[0]})`;
+        window.location.href = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
     });
 });
