@@ -64,15 +64,21 @@ test('320px wide with extra text spacing: no sideways scrolling', async ({ page 
 });
 
 // WCAG 2.4.11 Focus Not Obscured: the fixed scroll-to-top button and the
-// phone results bar must never cover the footer buttons when they have focus.
-test('footer buttons are not covered on a phone', async ({ page }) => {
+// phone results bar must never cover the links and buttons near the bottom
+// of the page when they have focus.
+test('links and buttons near the bottom are not covered on a phone', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/pay.html');
     await fillForm(page, { dept: 'ACCT', hours: 5 });
-    for (const id of ['installHelp', 'reportBug']) {
-        await page.focus(`#${id}`);
+    const targets = await page.$$eval('.tools a, footer a, footer button', els => els.map((el, i) => {
+        el.dataset.focusCheck = i;
+        return i;
+    }));
+    for (const i of targets) {
+        const id = `[data-focus-check="${i}"]`;
+        await page.focus(id);
         const covered = await page.evaluate(id => {
-            const box = document.getElementById(id).getBoundingClientRect();
+            const box = document.querySelector(id).getBoundingClientRect();
             const overlaps = el => {
                 if (!el || el.hidden || getComputedStyle(el).display === 'none' || getComputedStyle(el).opacity === '0') return false;
                 const r = el.getBoundingClientRect();
@@ -80,6 +86,7 @@ test('footer buttons are not covered on a phone', async ({ page }) => {
             };
             return { scrollTop: overlaps(document.getElementById('scrollTopBtn')), resultsBar: overlaps(document.getElementById('resultsBar')) };
         }, id);
-        expect(covered, `#${id} covered by`).toEqual({ scrollTop: false, resultsBar: false });
+        const label = await page.locator(id).innerText();
+        expect(covered, `"${label.trim()}" covered by`).toEqual({ scrollTop: false, resultsBar: false });
     }
 });

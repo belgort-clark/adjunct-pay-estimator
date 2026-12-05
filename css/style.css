@@ -933,6 +933,115 @@ body.has-results-bar .scroll-to-top {
     bottom: calc(5.75rem + env(safe-area-inset-bottom));
 }
 
+/* ========== MORE TOOLS (browser extensions) ========== */
+.tools {
+    margin-top: 3rem;
+}
+
+.tools-intro {
+    margin: 0 0 1.25rem;
+    color: var(--muted);
+}
+
+/* Short "what's an extension?" note for people who haven't used one */
+.tools-explainer {
+    margin: 0 0 1.25rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    background: #f1f5f9;
+}
+
+.tools-explainer-title {
+    margin: 0 0 0.35rem;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+.tools-explainer p {
+    margin: 0 0 0.5rem;
+}
+
+.tools-explainer p:last-child {
+    margin-bottom: 0;
+}
+
+.tools-list {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+@media (min-width: 768px) {
+    .tools-list {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+.tool {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.tool p {
+    margin: 0 0 0.75rem;
+}
+
+.tool-audience {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--green);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.tool-name {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--navy);
+}
+
+/* Store links look like small buttons and sit at the bottom of each card */
+.tool .tool-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: auto 0 0;
+    padding-top: 0.25rem;
+}
+
+.tool-links a {
+    display: inline-block;
+    padding: 0.3rem 0.85rem;
+    border: 1px solid var(--control-border);
+    border-radius: 999px;
+    color: var(--navy);
+    font-size: 0.9rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.tool-links a:hover {
+    border-color: var(--navy);
+    background: var(--navy);
+    color: #fff;
+}
+
+.tools-more {
+    margin: 1.25rem 0 0;
+}
+
+.tools-more a {
+    color: var(--navy);
+    font-weight: 700;
+}
+
 /* ========== FOOTER ========== */
 /* The extra bottom padding keeps the footer buttons clear of the round
    scroll-to-top button, which sits in the bottom-right corner on phones. */

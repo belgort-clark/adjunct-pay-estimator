@@ -54,3 +54,29 @@ test('Report a Bug button works from the keyboard', async ({ page }) => {
     await page.keyboard.press('Enter');
     await expect(page).toHaveURL(/#report-bug-clicked$/);
 });
+
+test('More tools section: every link is secure and says which extension it is for', async ({ page }) => {
+    await page.goto('/pay.html');
+    const section = page.getByRole('complementary', { name: 'More free tools for Clark College' });
+    await expect(section).toBeVisible();
+    const tools = section.locator('li.tool');
+    expect(await tools.count()).toBeGreaterThan(0);
+    for (const tool of await tools.all()) {
+        const name = await tool.locator('.tool-name').innerText();
+        const links = tool.locator('.tool-links a');
+        expect(await links.count(), `${name} has store links`).toBeGreaterThan(0);
+        for (const link of await links.all()) {
+            await expect(link).toHaveAttribute('href', /^https:\/\//);
+            // Screen readers should hear "Clark College News for Firefox", not just "Firefox"
+            expect(await link.evaluate(a => a.textContent.replace(/\s+/g, ' ').trim()), 'link names the extension').toContain(name);
+        }
+    }
+});
+
+test('Install as App dialog hides everything behind it, including More tools', async ({ page }) => {
+    await page.goto('/pay.html');
+    await page.click('#installHelp');
+    for (const selector of ['body > header', 'body > main', 'body > aside', 'body > footer']) {
+        expect(await page.locator(selector).evaluate(el => el.inert), `${selector} is inert`).toBe(true);
+    }
+});

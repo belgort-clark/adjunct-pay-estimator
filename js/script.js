@@ -624,7 +624,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Everything behind the dialog. It's made `inert` while the dialog is open
     // so screen readers and the keyboard can't wander into the page underneath.
     // If you add a new top-level element to pay.html, add it here too.
-    const background = document.querySelectorAll('body > header, body > main, body > footer, #scrollTopBtn, #resultsBar');
+    const background = document.querySelectorAll('body > header, body > main, body > aside, body > footer, #scrollTopBtn, #resultsBar');
     let opener = null;
 
     // A best guess from the browser's user-agent string. If it guesses wrong,
